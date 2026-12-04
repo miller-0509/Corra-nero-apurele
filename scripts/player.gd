@@ -1,6 +1,6 @@
 class_name Player
 extends Area3D
-## Personaje corredor jugable de ¡Corre, Parce!
+## Personaje corredor jugable de Corra ñero, apúrele!!!
 ## - 0: El Parce (camiseta tricolor genérica, gorra, tenis llamativos y carriel paisa)
 ## - 1: El Frío (gorra blanca, chaqueta rompevientos negra, jean azul claro)
 ## - 2: El Chispas (gorra negra plana, buso blanco hueso con cadena de cruz, jean roto)

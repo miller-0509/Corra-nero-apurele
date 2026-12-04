@@ -1,6 +1,6 @@
 class_name CharacterSelect
 extends Control
-## Pantalla de inicio y selección de personajes de ¡Corre, Parce!
+## Pantalla de inicio y selección de personajes de Corra ñero, apúrele!!!
 ## con paleta tricolor, desenfoque uniforme, pedestales 3D y navegación por clic/teclado.
 
 signal character_changed(character_id: int)
@@ -30,7 +30,7 @@ func set_selected_character(character_id: int, emit_signal_change: bool = true) 
 		for i in _cards.size():
 			_cards[i].set_selected(i == _selected_id)
 		var profile := CharacterData.get_profile(_selected_id)
-		_confirm_button.text = "¡A CORRER CON %s!" % str(profile["name"])
+		_confirm_button.text = "APÚRELE CON %s!" % str(profile["name"])
 	if emit_signal_change:
 		character_changed.emit(_selected_id)
 

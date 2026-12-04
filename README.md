@@ -1,14 +1,14 @@
-# ¡Corre, Parce!
+# Corra ñero, apúrele!!!
 
-**Endless runner 3D colombiano creado con Godot 4 y GDScript.**
+**Corra ñero, apúrele!!!** — Endless runner 3D colombiano creado con Godot 4 y GDScript.
 
 Corre por una calle de barrio esquivando chivas, taxis, busetas, bus articulado, motos, camiones, carros clásicos, baches, alcantarillas, conos, barriles, escombros, carretillas de frutas, puestos de empanadas y vecinos simpáticos. Salta los obstáculos bajos con Espacio, W o ↑, cambia de carril con A/D o ←/→ y aguanta la racha más larga posible.
 
 ## Descargar y jugar (Windows)
 
-1. Descarga el archivo **`CorreParce-Windows.zip`** de la sección **Releases** de este repositorio.
-2. Extrae el ZIP en una carpeta (por ejemplo, `C:\Juegos\CorreParce`).
-3. Ejecuta **`CorreParce.exe`**. No necesitas instalar Godot; es un ejecutable independiente de 64 bits para Windows 10/11.
+1. Descarga el archivo **`CorraNero-Windows.zip`** de la sección **Releases** de este repositorio.
+2. Extrae el ZIP en una carpeta (por ejemplo, `C:\Juegos\CorraNero`).
+3. Ejecuta **`CorraNero.exe`**. No necesitas instalar Godot; es un ejecutable independiente de 64 bits para Windows 10/11.
 4. Si Windows SmartScreen muestra una advertencia, pulsa **Más información → Ejecutar de todos modos** (el archivo no está firmado digitalmente).
 
 ### ¿Prefieres jugar desde el código fuente?
@@ -71,9 +71,9 @@ Juego 3D/
 ## Desarrollo y exportación
 
 - Probado con **Godot 4.7.2**, sin plugins, sin modelos, texturas ni audio externos: todo son mallas primitivas, materiales de color, `Label3D` y GDScript.
-- Desde el editor: **Proyecto → Exportar → Windows Desktop → Export Project**. El preset ya está configurado en `export_presets.cfg` y genera `export/CorreParce.exe`.
+- Desde el editor: **Proyecto → Exportar → Windows Desktop → Export Project**. El preset ya está configurado en `export_presets.cfg` y genera `export/CorraNero.exe`.
 - Desde línea de comandos:
   ```powershell
-  godot --headless --path . --export-release "Windows Desktop" export/CorreParce.exe
+  godot --headless --path . --export-release "Windows Desktop" export/CorraNero.exe
   ```
 - Referencias visuales y de jerga: [REFERENCIAS.md](REFERENCIAS.md).

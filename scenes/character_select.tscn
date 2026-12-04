@@ -83,7 +83,7 @@ theme_override_constants/separation = 5
 [node name="TitleLabel" type="Label" parent="Center/Layout/Header"]
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 40
-text = "¡CORRE, PARCE!"
+text = "CORRA ÑERO, APÚRELE!!!"
 horizontal_alignment = 1
 
 [node name="TricolorBar" type="HBoxContainer" parent="Center/Layout/Header"]
@@ -132,7 +132,7 @@ theme_override_colors/font_color = Color(0.06, 0.08, 0.12, 1)
 theme_override_colors/font_hover_color = Color(0.04, 0.06, 0.1, 1)
 theme_override_colors/font_pressed_color = Color(0.04, 0.06, 0.1, 1)
 theme_override_font_sizes/font_size = 21
-text = "¡A CORRER CON EL PARCE!"
+text = "APÚRELE CON EL PARCE!"
 theme_override_styles/normal = SubResource("BtnConfirmNormal")
 theme_override_styles/hover = SubResource("BtnConfirmHover")
 theme_override_styles/pressed = SubResource("BtnConfirmPressed")

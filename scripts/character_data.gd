@@ -1,6 +1,6 @@
 class_name CharacterData
 extends RefCounted
-## Catálogo de personajes jugables de ¡Corre, Parce!
+## Catálogo de personajes jugables de Corra ñero, apúrele!!!
 ## - 0: El Parce (camiseta tricolor genérica, gorra, tenis llamativos y carriel pequeño)
 ## - 1: El Frío (gorra blanca, chaqueta rompevientos negra, jean azul claro)
 ## - 2: El Chispas (gorra negra plana, buso blanco hueso con cadena de cruz, jean roto)

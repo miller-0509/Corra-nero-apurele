@@ -1,5 +1,5 @@
 extends Node
-## Estado global persistente de ¡Corre, Parce!
+## Estado global persistente de Corra ñero, apúrele!!!
 ## Conserva el récord de sesión y guarda en disco el personaje seleccionado.
 
 const PREFS_PATH := "user://player_prefs.cfg"

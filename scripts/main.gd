@@ -1,5 +1,5 @@
 extends Node3D
-## Lógica principal de ¡Corre, Parce!
+## Lógica principal de Corra ñero, apúrele!!!
 ## Coordina el escenario de calle colombiana, la generación de vehículos/objetos/NPC,
 ## colisiones con altura (salto), reacciones de casi choque, combos, puntuación y menús.
 
