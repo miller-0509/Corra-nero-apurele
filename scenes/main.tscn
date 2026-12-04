@@ -1,12 +1,14 @@
-[gd_scene load_steps=25 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/street.tscn" id="3_street"]
-[ext_resource type="Script" path="res://scripts/follow_camera.gd" id="4_camera"]
+[ext_resource type="Script" path="res://scripts/camera_shake.gd" id="4_camera"]
 [ext_resource type="PackedScene" path="res://scenes/character_select.tscn" id="5_char_select"]
 [ext_resource type="Shader" path="res://shaders/backdrop_blur.gdshader" id="6_blur"]
 [ext_resource type="Script" path="res://scripts/frases.gd" id="7_frases"]
+[ext_resource type="Script" path="res://scripts/effects/effects_manager.gd" id="8_effects"]
+[ext_resource type="Script" path="res://scripts/audio_feedback.gd" id="9_audio"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
 sky_top_color = Color(0.24, 0.54, 0.86, 1)
@@ -235,6 +237,12 @@ script = ExtResource("1_main")
 [node name="Frases" type="Node" parent="."]
 script = ExtResource("7_frases")
 
+[node name="EffectsManager" type="Node3D" parent="."]
+script = ExtResource("8_effects")
+
+[node name="AudioFeedback" type="Node" parent="."]
+script = ExtResource("9_audio")
+
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
 
@@ -379,6 +387,33 @@ theme_override_font_sizes/font_size = 20
 text = "0"
 vertical_alignment = 1
 
+[node name="AudioStatusLabel" type="Label" parent="UI/HUD"]
+visible = false
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -76.0
+offset_right = 250.0
+offset_bottom = -42.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.07, 0.1, 0.95)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+text = "Audio activo"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="EffectFlash" type="ColorRect" parent="UI"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.0)
+modulate = Color(1, 1, 1, 0)
+
 [node name="CharacterSelect" parent="UI" instance=ExtResource("5_char_select")]
 
 [node name="PauseMenu" type="Control" parent="UI"]
@@ -417,7 +452,7 @@ horizontal_alignment = 1
 [node name="HintLabel" type="Label" parent="UI/PauseMenu/Center/PauseCard/VBox"]
 theme_override_colors/font_color = Color(1, 1, 1, 0.68)
 theme_override_font_sizes/font_size = 15
-text = "A/D o ←/→ moverse  ·  Espacio/W/↑ saltar  ·  ESC reanudar"
+text = "A/D moverse · Espacio/W/↑ saltar · ESC reanudar · Q efectos · M audio · V voz · N nivel voz · F11 pantalla"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="UI/PauseMenu/Center/PauseCard/VBox"]
@@ -428,6 +463,16 @@ text = "REANUDAR"
 theme_override_styles/normal = SubResource("BtnBlueNormal")
 theme_override_styles/hover = SubResource("BtnBlueHover")
 theme_override_styles/pressed = SubResource("BtnBluePressed")
+theme_override_styles/focus = SubResource("BtnFocus")
+
+[node name="EffectsQualityButton" type="Button" parent="UI/PauseMenu/Center/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 44)
+theme_override_colors/font_color = Color(0.9, 0.94, 1, 0.92)
+theme_override_font_sizes/font_size = 16
+text = "EFECTOS: MEDIA (Q)"
+theme_override_styles/normal = SubResource("BtnGhostNormal")
+theme_override_styles/hover = SubResource("BtnGhostHover")
+theme_override_styles/pressed = SubResource("BtnGhostNormal")
 theme_override_styles/focus = SubResource("BtnFocus")
 
 [node name="ChangeCharButton" type="Button" parent="UI/PauseMenu/Center/PauseCard/VBox"]

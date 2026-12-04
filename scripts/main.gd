@@ -32,9 +32,17 @@ const NPC_SCENE := preload("res://scenes/npc.tscn")
 @export_group("Escenario")
 @export var obstacle_spawn_z := -90.0
 
+@export_group("Policía")
+## Algunas variantes de taxi, clásico o moto reciben balizas genéricas sin logos.
+@export_range(0.0, 0.25) var patrol_vehicle_chance := 0.075
+
 @onready var frases: Frases = $Frases as Frases
 @onready var street: Street = $Street as Street
 @onready var player: Player = $Player as Player
+@onready var camera: CameraShake = $Camera3D as CameraShake
+@onready var effects: EffectsManager = $EffectsManager as EffectsManager
+@onready var audio_feedback: AudioFeedback = $AudioFeedback as AudioFeedback
+@onready var flash_overlay: ColorRect = $UI/EffectFlash as ColorRect
 @onready var spawn_timer: Timer = $SpawnTimer as Timer
 @onready var hud: Control = $UI/HUD as Control
 @onready var runner_label: Label = $UI/HUD/RunnerPanel/HBox/RunnerLabel as Label
@@ -54,6 +62,8 @@ const NPC_SCENE := preload("res://scenes/npc.tscn")
 @onready var best_score_label: Label = $UI/GameOver/Center/OverCard/VBox/BestScoreLabel as Label
 @onready var restart_button: Button = $UI/GameOver/Center/OverCard/VBox/RestartButton as Button
 @onready var over_change_char_button: Button = $UI/GameOver/Center/OverCard/VBox/ChangeCharButton as Button
+@onready var quality_button: Button = $UI/PauseMenu/Center/PauseCard/VBox/EffectsQualityButton as Button
+@onready var audio_status_label: Label = $UI/HUD/AudioStatusLabel as Label
 
 var state: State = State.MENU
 var elapsed := 0.0
@@ -65,6 +75,9 @@ var _combo_timer := 0.0
 var _lane_positions: Array[float] = []
 var _pending_near_misses: Array[Dictionary] = []
 var _banner_tween: Tween
+var _panel_tweens: Dictionary = {}
+var _run_dust_timer := 0.0
+var _fullscreen_before := false
 
 
 func _ready() -> void:
@@ -74,12 +87,17 @@ func _ready() -> void:
 	_lane_positions = street.get_lane_positions()
 	player.set_road_limits(street.get_player_limit_x())
 	street.set_scroll_speed(obstacle_speed_start)
+	effects.setup(player, camera, flash_overlay)
+	effects.set_trail_color(_selected_character_color(Session.selected_character_id))
 
 	_apply_selected_character(Session.selected_character_id)
 	character_select.set_selected_character(Session.selected_character_id, false)
 
 	player.area_entered.connect(_on_player_area_entered)
 	player.near_miss_sensor.area_entered.connect(_on_near_miss_area_entered)
+	player.jump_started.connect(_on_player_jump_started)
+	player.landed.connect(_on_player_landed)
+	player.lane_changed.connect(_on_player_lane_changed)
 	spawn_timer.timeout.connect(_on_spawn_timer_timeout)
 	character_select.character_changed.connect(_on_character_changed)
 	character_select.play_confirmed.connect(_on_play_confirmed)
@@ -87,7 +105,9 @@ func _ready() -> void:
 	pause_change_char_button.pressed.connect(_on_change_character_pressed)
 	restart_button.pressed.connect(_on_restart_pressed)
 	over_change_char_button.pressed.connect(_on_change_character_pressed)
+	quality_button.pressed.connect(_on_cycle_effect_quality_pressed)
 	hud_best_label.text = str(Session.best_score)
+	_update_quality_button()
 
 	if Session.auto_start_next_run:
 		Session.auto_start_next_run = false
@@ -112,12 +132,42 @@ func _process(delta: float) -> void:
 	player.set_run_speed_factor(obstacle_speed / maxf(obstacle_speed_start, 1.0))
 	for obstacle in get_tree().get_nodes_in_group("obstacles"):
 		(obstacle as Obstacle).speed = obstacle_speed
+	var speed_ratio := (obstacle_speed - obstacle_speed_start) / maxf(obstacle_speed_max - obstacle_speed_start, 0.01)
+	camera.set_speed_ratio(speed_ratio)
+	effects.set_trail_strength(speed_ratio, true)
+	_run_dust_timer -= delta
+	if _run_dust_timer <= 0.0 and player.is_grounded():
+		_run_dust_timer = effects.running_dust_interval
+		effects.emit_running_dust(player.global_position + Vector3(0.0, 0.0, 0.05))
 
 	_process_pending_near_misses(delta)
 	_update_combo_timer(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("toggle_fullscreen"):
+		_toggle_fullscreen()
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("mute_audio"):
+		var muted := audio_feedback.toggle_mute()
+		_show_audio_status("Audio: %s" % ("silenciado" if muted else "activo"))
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("toggle_voice"):
+		var voice_on := audio_feedback.toggle_voice()
+		_show_audio_status("Voz: %s" % ("activada" if voice_on else "no disponible / apagada"))
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("cycle_voice_level"):
+		var level_name := audio_feedback.cycle_voice_level()
+		_show_audio_status("Nivel de voz: %s" % level_name)
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("cycle_effect_quality") and state == State.PAUSED:
+		_cycle_effect_quality()
+		get_viewport().set_input_as_handled()
+		return
 	if not event.is_action_pressed("ui_cancel"):
 		return
 	match state:
@@ -132,13 +182,14 @@ func _apply_selected_character(character_id: int) -> void:
 	var profile := CharacterData.get_profile(character_id)
 	runner_label.text = str(profile["name"])
 	runner_label.add_theme_color_override("font_color", profile["accent_color"] as Color)
+	effects.set_trail_color(profile["accent_color"] as Color)
 
 
 func _enter_state(new_state: State) -> void:
 	state = new_state
-	character_select.visible = state == State.MENU
-	pause_menu.visible = state == State.PAUSED
-	game_over_ui.visible = state == State.GAME_OVER
+	_transition_panel(character_select, $UI/CharacterSelect/Center/Layout, state == State.MENU)
+	_transition_panel(pause_menu, $UI/PauseMenu/Center/PauseCard, state == State.PAUSED)
+	_transition_panel(game_over_ui, $UI/GameOver/Center/OverCard, state == State.GAME_OVER)
 	hud.visible = state != State.MENU
 	if state == State.PAUSED:
 		pause_score_label.text = "Puntos: %d" % int(score)
@@ -147,6 +198,7 @@ func _enter_state(new_state: State) -> void:
 	player.set_physics_process(playing)
 	street.set_scrolling(playing)
 	_set_obstacles_frozen(not playing)
+	effects.set_trail_strength(camera.get_speed_ratio(), playing)
 
 	if playing:
 		spawn_timer.start()
@@ -173,6 +225,8 @@ func _start_run() -> void:
 	frases.reset_cooldown()
 	combo_panel.visible = false
 	combo_banner.visible = false
+	_run_dust_timer = 0.0
+	camera.set_speed_ratio(0.0)
 
 	obstacle_speed = obstacle_speed_start
 	spawn_interval = spawn_interval_start
@@ -207,6 +261,8 @@ func _spawn_obstacle_in_lane(lane_x: float, spawn_z: float, allow_articulated: b
 		var color: Color = VehicleObstacle.BODY_PALETTE.pick_random()
 		vehicle.setup_vehicle(variant, color, randf_range(0.96, 1.04))
 		obstacle = vehicle
+		vehicle.patrol_lights = allow_articulated and randf() < patrol_vehicle_chance \
+			and variant in [VehicleObstacle.Variant.TAXI, VehicleObstacle.Variant.MOTO, VehicleObstacle.Variant.CLASICO]
 	elif roll < vehicle_weight + street_prop_weight:
 		var prop := STREET_PROP_SCENE.instantiate() as StreetPropObstacle
 		var ptype := randi() % 8
@@ -221,6 +277,10 @@ func _spawn_obstacle_in_lane(lane_x: float, spawn_z: float, allow_articulated: b
 	obstacle.speed = obstacle_speed
 	obstacle.position = Vector3(lane_x, 0.0, spawn_z)
 	$Obstacles.add_child(obstacle)
+	if obstacle is VehicleObstacle:
+		var vehicle_obstacle := obstacle as VehicleObstacle
+		if vehicle_obstacle.patrol_lights:
+			effects.register_patrol_vehicle(vehicle_obstacle)
 
 
 func _on_spawn_timer_timeout() -> void:
@@ -246,6 +306,11 @@ func _on_player_area_entered(area: Area3D) -> void:
 		return
 
 	_pending_near_misses.clear()
+	var struck_obstacle := area as Obstacle
+	var vehicle_hit := struck_obstacle is VehicleObstacle
+	var fragment_origin := player.global_position
+	effects.emit_crash(fragment_origin, player.get_fragment_colors(), vehicle_hit)
+	audio_feedback.play_cue("crash")
 	var current_score := int(score)
 	var is_new_record := current_score > Session.best_score and current_score > 0
 	Session.submit_score(current_score)
@@ -254,6 +319,7 @@ func _on_player_area_entered(area: Area3D) -> void:
 	final_score_label.text = "Puntuación: %d" % current_score
 	best_score_label.text = "Récord: %d" % Session.best_score
 	hud_best_label.text = str(Session.best_score)
+	audio_feedback.speak_phrase(over_flavor_label.text)
 	_enter_state(State.GAME_OVER)
 	restart_button.grab_focus()
 
@@ -296,6 +362,9 @@ func _trigger_near_miss(obstacle: Obstacle) -> void:
 	_combo_timer = combo_timeout
 	combo_panel.visible = true
 	combo_label.text = "RACHA x%d" % near_miss_combo
+	effects.update_combo_effect(combo_panel)
+	effects.emit_near_miss(obstacle.global_position, obstacle.reaction_category)
+	audio_feedback.play_cue("near_miss")
 
 	if not frases.can_trigger_reaction():
 		return
@@ -303,9 +372,13 @@ func _trigger_near_miss(obstacle: Obstacle) -> void:
 
 	var phrase := frases.pick_for_category(obstacle.reaction_category)
 	obstacle.trigger_near_miss_reaction(phrase, frases.honk_text)
+	if obstacle.reaction_category == "vehicle":
+		audio_feedback.play_cue("honk")
+	audio_feedback.speak_phrase(phrase)
 
 	if near_miss_combo >= 2:
 		_show_combo_banner("%s  x%d" % [frases.pick_combo(), near_miss_combo])
+		audio_feedback.play_cue("combo")
 
 
 func _update_combo_timer(delta: float) -> void:
@@ -323,7 +396,10 @@ func _show_combo_banner(text_value: String) -> void:
 	combo_banner.text = text_value
 	combo_banner.visible = true
 	combo_banner.modulate = Color(1.0, 1.0, 1.0, 1.0)
+	combo_banner.scale = Vector2(0.82, 0.82)
 	_banner_tween = create_tween()
+	_banner_tween.tween_property(combo_banner, "scale", Vector2.ONE, 0.18) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_banner_tween.tween_interval(0.75)
 	_banner_tween.tween_property(combo_banner, "modulate:a", 0.0, 0.35)
 	_banner_tween.tween_callback(func() -> void: combo_banner.visible = false)
@@ -356,3 +432,83 @@ func _on_restart_pressed() -> void:
 func _on_change_character_pressed() -> void:
 	Session.auto_start_next_run = false
 	get_tree().reload_current_scene()
+
+
+func _on_player_jump_started(world_position: Vector3) -> void:
+	effects.emit_jump_start(world_position, _selected_character_color(Session.selected_character_id))
+	audio_feedback.play_cue("jump")
+
+
+func _on_player_landed(world_position: Vector3) -> void:
+	effects.emit_landing(world_position)
+	audio_feedback.play_cue("landing")
+
+
+func _on_player_lane_changed(world_position: Vector3, accent: Color) -> void:
+	effects.emit_lane_change(world_position, accent)
+
+
+func _selected_character_color(character_id: int) -> Color:
+	var profile := CharacterData.get_profile(character_id)
+	return profile["accent_color"] as Color
+
+
+func _cycle_effect_quality() -> void:
+	effects.cycle_quality()
+	_update_quality_button()
+	_show_audio_status("Calidad de efectos: %s" % ["Baja", "Media", "Alta"][effects.calidad_efectos])
+
+
+func _on_cycle_effect_quality_pressed() -> void:
+	_cycle_effect_quality()
+
+
+func _update_quality_button() -> void:
+	if quality_button == null or effects == null:
+		return
+	quality_button.text = "EFECTOS: %s  (Q)" % ["BAJA", "MEDIA", "ALTA"][effects.calidad_efectos]
+
+
+func _toggle_fullscreen() -> void:
+	var window := get_window()
+	if window.mode == Window.MODE_FULLSCREEN:
+		window.mode = Window.MODE_WINDOWED
+	else:
+		window.mode = Window.MODE_FULLSCREEN
+
+
+func _show_audio_status(text_value: String) -> void:
+	audio_status_label.text = text_value
+	audio_status_label.visible = true
+	audio_status_label.modulate.a = 1.0
+	var tween := create_tween()
+	tween.tween_interval(1.3)
+	tween.tween_property(audio_status_label, "modulate:a", 0.0, 0.35)
+	tween.tween_callback(func() -> void: audio_status_label.visible = false)
+
+
+func _transition_panel(panel: Control, content: Control, show_panel: bool) -> void:
+	var key := str(panel.get_instance_id())
+	if _panel_tweens.has(key):
+		var old_tween: Tween = _panel_tweens[key]
+		if old_tween.is_valid():
+			old_tween.kill()
+	if show_panel:
+		panel.visible = true
+		panel.modulate.a = 0.0
+		content.scale = Vector2(0.97, 0.97)
+		var intro := create_tween().set_parallel(true)
+		intro.tween_property(panel, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		intro.tween_property(content, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_panel_tweens[key] = intro
+	else:
+		if not panel.visible:
+			return
+		var outro := create_tween()
+		outro.tween_property(panel, "modulate:a", 0.0, 0.14)
+		outro.tween_callback(func() -> void:
+			panel.visible = false
+			panel.modulate.a = 1.0
+			content.scale = Vector2.ONE
+		)
+		_panel_tweens[key] = outro

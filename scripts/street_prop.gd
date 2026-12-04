@@ -40,6 +40,7 @@ func _ready() -> void:
 	super._ready()
 	if not _built:
 		_rebuild()
+	play_spawn_entrance(_visual)
 
 
 ## Configura tipo, escala y color de acento antes o después de entrar a la escena.

@@ -7,6 +7,10 @@ extends Area3D
 ## Incluye movimiento lateral fluido, salto con gravedad simple, coyote time,
 ## buffer de salto, animación aérea y squash & stretch al despegar y aterrizar.
 
+signal jump_started(world_position: Vector3)
+signal landed(world_position: Vector3)
+signal lane_changed(world_position: Vector3, accent_color: Color)
+
 enum AnimMode { IDLE, SHOWCASE, RUNNING, PAUSED, GAME_OVER }
 
 @export_group("Personaje")
@@ -66,11 +70,13 @@ var _speed_factor := 1.0
 var _showcase_highlight := false
 var _game_over_tween: Tween
 var _squash_tween: Tween
+var _last_lane_effect_x := 0.0
 
 
 func _ready() -> void:
 	_apply_character_stats()
 	_build_character()
+	_last_lane_effect_x = position.x
 	set_anim_mode(_anim_mode)
 
 
@@ -106,6 +112,7 @@ func set_anim_mode(mode: AnimMode) -> void:
 		if _game_over_tween != null and _game_over_tween.is_valid():
 			_game_over_tween.kill()
 		if _visual_root != null:
+			_visual_root.visible = true
 			_visual_root.position = Vector3.ZERO
 			_visual_root.rotation.x = 0.0
 			_visual_root.scale = Vector3.ONE
@@ -122,6 +129,7 @@ func set_anim_mode(mode: AnimMode) -> void:
 func reset_for_run() -> void:
 	position.y = 0.0
 	_velocity_x = 0.0
+	_last_lane_effect_x = position.x
 	_velocity_y = 0.0
 	_is_grounded = true
 	_coyote_timer = 0.0
@@ -141,6 +149,9 @@ func _physics_process(delta: float) -> void:
 	position.x = clampf(position.x + _velocity_x * delta, min_x, max_x)
 	if (position.x <= min_x and _velocity_x < 0.0) or (position.x >= max_x and _velocity_x > 0.0):
 		_velocity_x = 0.0
+	if absf(position.x - _last_lane_effect_x) >= 1.25:
+		_last_lane_effect_x = position.x
+		lane_changed.emit(global_position, _get_effect_accent())
 
 	# Inclinación visual hacia el lado del desplazamiento.
 	var tilt_ratio := _velocity_x / maxf(max_speed, 1.0)
@@ -172,6 +183,7 @@ func _physics_process(delta: float) -> void:
 			_velocity_y = 0.0
 			_is_grounded = true
 			_play_squash_stretch(Vector3(1.22, 0.78, 1.22), 0.16)
+			landed.emit(global_position)
 
 
 func _perform_jump() -> void:
@@ -180,6 +192,22 @@ func _perform_jump() -> void:
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
 	_play_squash_stretch(Vector3(0.84, 1.24, 0.84), 0.15)
+	jump_started.emit(global_position)
+
+
+func get_fragment_colors() -> Array[Color]:
+	match character_id:
+		CharacterData.Id.EL_FRIO:
+			return [Color(0.95, 0.95, 0.98), Color(0.10, 0.11, 0.14), Color(0.46, 0.67, 0.87), Color(0.94, 0.94, 0.96)]
+		CharacterData.Id.EL_CHISPAS:
+			return [Color(0.10, 0.11, 0.13), Color(0.95, 0.94, 0.90), Color(0.36, 0.52, 0.68), Color(0.86, 0.90, 0.95)]
+		_:
+			return [Color(0.99, 0.82, 0.09), Color(0.02, 0.26, 0.68), Color(0.86, 0.12, 0.16), Color(0.42, 0.24, 0.12)]
+
+
+func _get_effect_accent() -> Color:
+	var profile := CharacterData.get_profile(character_id)
+	return profile["accent_color"] as Color
 
 
 ## Efecto squash & stretch al despegar y aterrizar usando Tween sobre VisualRoot.

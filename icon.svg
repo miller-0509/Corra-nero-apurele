@@ -1,5 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
-  <rect width="128" height="128" fill="#14141a"/>
-  <rect x="34" y="34" width="60" height="60" rx="4" fill="#2b8cff"/>
-  <rect x="34" y="34" width="60" height="60" rx="4" fill="none" stroke="#0d4f99" stroke-width="6"/>
+  <rect width="128" height="128" rx="26" fill="#141923"/>
+  <path d="M0 94h128v12H0z" fill="#FCD116"/>
+  <path d="M0 106h128v11H0z" fill="#003893"/>
+  <path d="M0 117h128v11H0z" fill="#CE1126"/>
+  <!-- Gorra deportiva genérica del parcero -->
+  <path d="M25 67c2-24 19-40 43-40 23 0 38 14 41 36l-39 9-45-5z"
+        fill="#F4F2E9" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M26 64c19 4 43 4 68-3 10-3 18 2 17 9-1 7-13 12-29 13l-39 2c-14 1-22-5-21-13 0-3 1-6 4-8z"
+        fill="#F4F2E9" stroke="#111827" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M61 43l-9 12 11 2 8-11 7 11 9-2-9-13z" fill="#003893"/>
+  <circle cx="64" cy="93" r="4" fill="#CE1126"/>
 </svg>

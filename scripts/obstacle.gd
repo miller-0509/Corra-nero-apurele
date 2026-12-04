@@ -17,6 +17,8 @@ extends Area3D
 @export var obstacle_height := 1.6
 ## Categoría usada para elegir el tipo de reacción ("vehicle", "npc", "street").
 @export var reaction_category := "vehicle"
+## Duración de la animación breve al entrar en escena.
+@export_range(0.05, 0.5) var spawn_entrance_duration := 0.18
 
 ## Evita disparar más de una reacción de casi choque por obstáculo.
 var near_miss_reacted := false
@@ -38,6 +40,17 @@ func _physics_process(delta: float) -> void:
 	position.z += speed * delta
 	if position.z > despawn_z:
 		queue_free()
+
+
+## Escala visual de entrada; no altera el volumen de colisión.
+func play_spawn_entrance(visual: Node3D) -> void:
+	if visual == null:
+		return
+	var target_scale := visual.scale
+	visual.scale = target_scale * 0.12
+	var tween := create_tween()
+	tween.tween_property(visual, "scale", target_scale, spawn_entrance_duration) \
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Crea o actualiza el Area3D más ancho (Capa 2) para detectar "casi choques"

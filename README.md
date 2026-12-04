@@ -1,79 +1,144 @@
 # Corra ñero, apúrele!!!
 
-**Corra ñero, apúrele!!!** — Endless runner 3D colombiano creado con Godot 4 y GDScript.
+Runner 3D de escritorio ambientado en una calle colombiana. Hecho con Godot 4.7.2 y GDScript: personajes, vehículos, calle, partículas y sonidos de respaldo se crean en tiempo de ejecución con primitivas y código propio. La voz TTS es opcional y depende de las voces instaladas en el sistema.
 
-Corre por una calle de barrio esquivando chivas, taxis, busetas, bus articulado, motos, camiones, carros clásicos, baches, alcantarillas, conos, barriles, escombros, carretillas de frutas, puestos de empanadas y vecinos simpáticos. Salta los obstáculos bajos con Espacio, W o ↑, cambia de carril con A/D o ←/→ y aguanta la racha más larga posible.
+> **Proyecto personal / distribución:** el juego incorpora referencias a marcas reales y representación visual de policía, junto con lenguaje callejero colombiano. No está pensado para publicarse tal cual, para uso comercial ni como producto oficial. Revisa permisos, marcas y derechos de terceros antes de compartirlo públicamente. Las formas y balizas policiales de esta versión son genéricas; no se incluyen logotipos ni assets oficiales externos.
 
-## Descargar y jugar (Windows)
+## Requisitos
 
-1. Descarga el archivo **`CorraNero-Windows.zip`** de la sección **Releases** de este repositorio.
-2. Extrae el ZIP en una carpeta (por ejemplo, `C:\Juegos\CorraNero`).
-3. Ejecuta **`CorraNero.exe`**. No necesitas instalar Godot; es un ejecutable independiente de 64 bits para Windows 10/11.
-4. Si Windows SmartScreen muestra una advertencia, pulsa **Más información → Ejecutar de todos modos** (el archivo no está firmado digitalmente).
-
-### ¿Prefieres jugar desde el código fuente?
-
-Descarga el repositorio como ZIP (**Code → Download ZIP**), abre `project.godot` con **Godot 4.7.2 o superior** y pulsa **F5**. El proyecto usa el renderizador `GL Compatibility`, así que funciona con gráficas integradas como Intel Iris Xe.
+- **Para abrir el proyecto:** Godot 4.7.2 o posterior.
+- **Para jugar la versión exportada:** Windows 10/11 de 64 bits; no requiere instalar Godot.
+- **Gráficos:** renderizador `GL Compatibility` (OpenGL 3.3), apropiado para un 3D sencillo y compatible con gráficas integradas. Usa MSAA 2× para suavizar bordes sin elevar mucho el coste.
+- **Plataformas exportables:** Windows Desktop, Linux/X11 y macOS. El preset de cada plataforma está en `export_presets.cfg`.
+- **Sin dependencias externas:** no hay plugins, modelos ni texturas descargadas. El TTS puede no estar disponible en Linux si el sistema no tiene una voz española instalada.
 
 ## Controles
 
-| Acción | Teclas / Ratón |
+| Acción | Tecla |
 |---|---|
 | Cambiar de carril | `A` / `D` o `←` / `→` |
 | Saltar | `Espacio`, `W` o `↑` |
-| Seleccionar personaje | Clic en la tarjeta o `←` / `→` |
-| Confirmar / Jugar | Botón **¡A CORRER CON...!** o `Enter` |
-| Pausar / Reanudar | `ESC` |
+| Pausar / reanudar | `ESC` |
+| Alternar pantalla completa | `F11` |
+| Silenciar / activar audio | `M` |
+| Activar / desactivar voz TTS | `V` |
+| Cambiar nivel de voz | `N` |
+| Cambiar calidad de efectos (solo en pausa) | `Q` o botón en el menú |
+| Seleccionar personaje | Clic o `←` / `→` |
+| Confirmar selección | `Enter` |
 
-## Personajes seleccionables
+`N` alterna el registro de voz TTS entre **Suave**, **De barrio** y **Entusiasta** (cambia algunas expresiones habladas y la prosodia; no cambia el texto en pantalla). Si no hay voces TTS en español, el interruptor de voz se desactiva sin impedir el juego. `M` silencia los sonidos procedurales y también detiene TTS activo.
 
-| Personaje | Estilo | Habilidad base |
+## Descargar y ejecutar
+
+### Ejecutable Windows
+
+Descarga `CorraNero-Windows.zip` desde [Releases](https://github.com/miller-0509/Corra-nero-apurele/releases), extráelo y ejecuta `CorraNero.exe`. El paquete está exportado para Windows x86_64 y lleva los recursos integrados. Windows SmartScreen puede avisar que no está firmado; es esperable para un ejecutable personal sin certificado.
+
+### Desde Godot
+
+Clona o descarga el repositorio, abre `project.godot` en Godot 4.7.2+ y pulsa **F5**.
+
+## Efectos visuales y audio
+
+- **Choque / Game Over:** sacudida intensa, fragmentos de los colores del personaje, polvo y piezas/chispas adicionales al chocar con vehículo.
+- **Casi choque:** sacudida suave, pulso blanco breve, onda expansiva y frase/pito existentes.
+- **Salto y aterrizaje:** polvo al despegar y aterrizar, animación aérea/squash-and-stretch y leve sacudida al tocar el suelo.
+- **Cambio de carril y carrera:** polvo reutilizado bajo los tenis y estela sutil que aumenta con la velocidad.
+- **Velocidad:** FOV aumenta suavemente hasta su límite configurable.
+- **Combos:** pulso tricolor alrededor de la racha.
+- **Patrullas:** una parte de los taxis, motos o carros clásicos recibe baliza genérica roja/azul; máximo tres vehículos activos con luces. No tienen emblemas oficiales.
+- **Entrada de obstáculos y UI:** escala breve al aparecer; fundidos y animación de entrada de los menús; textos flotantes con pop y desvanecimiento.
+- **Ambiente:** pocos papeles volando, activos solo en calidad alta.
+- **Calidad de efectos:** baja, media y alta. `Q` o el botón de pausa. Baja reduce partículas, apaga destellos/ondas/estela y desactiva el ambiente.
+- **Audio procedural:** efectos sintetizados por GDScript si no se colocan WAV opcionales.
+- **Ajustes en el Inspector:** `CameraShake` expone intensidades/duración/decaimiento, FOV base/máximo y suavidad. `EffectsManager` expone nivel, límites del pool y cantidades. `AudioFeedback` expone silencio, TTS, registro de voz, volumen y ruta de audio.
+
+### Audio opcional (`audio_propio/`)
+
+La carpeta existe y se exporta junto con todos los recursos. Puedes añadir WAV con estos nombres; si un archivo falta o no es válido, se usa el sonido procedural:
+
+| Archivo | Evento |
+|---|---|
+| `salto.wav` | Despegue |
+| `aterrizaje.wav` | Aterrizaje |
+| `casi_choque.wav` | Casi choque |
+| `choque.wav` | Colisión / Game Over |
+| `pito.wav` | Vehículo cercano |
+| `combo.wav` | Racha de esquives |
+
+No se requiere TTS para jugar. La voz se consulta de forma segura al sistema; con la lista de voces vacía, `V` queda desactivada y no produce errores.
+
+## Estructura
+
+```text
+project.godot
+export_presets.cfg
+icon.svg
+audio_propio/
+scenes/
+  main.tscn, player.tscn, street.tscn
+  vehicle.tscn, street_prop.tscn, npc.tscn
+  character_select.tscn, character_card.tscn
+scripts/
+  main.gd, player.gd, obstacle.gd
+  vehicle.gd, street_prop.gd, npc.gd, street.gd, scenery.gd
+  follow_camera.gd, camera_shake.gd, frases.gd
+  audio_feedback.gd, effects/effects_manager.gd
+  character_data.gd, character_select.gd, character_card.gd, session.gd
+shaders/
+  backdrop_blur.gdshader
+```
+
+`audio_propio/` se reserva para los WAV del usuario. `export_filter="all_resources"` en los tres presets incluye esos archivos cuando existan; la carpeta vacía no provoca errores.
+
+## Instalar plantillas de exportación (Export Templates)
+
+Las plantillas son los binarios de exportación específicos de cada plataforma; son distintas del editor Godot.
+
+1. Instala y abre Godot **4.7.2**.
+2. En el editor, abre **Editor → Manage Export Templates** (en algunas traducciones, **Editor → Administrar plantillas de exportación**).
+3. Pulsa **Download and Install** para instalar la versión que coincida exactamente con el editor.
+4. Si el equipo no tiene conexión, descarga el paquete de plantillas de la misma versión desde la web oficial de Godot. En la ventana de plantillas selecciona **Install From File** y elige el archivo descargado.
+5. Abre **Proyecto → Exportar**; los presets Windows Desktop, Linux/X11 y macOS ya están definidos. Exportar requiere las plantillas correspondientes.
+
+## Exportar para escritorio
+
+En **Proyecto → Exportar**, elige el preset, confirma la ruta y pulsa **Export Project** (usa **Export With Debug** solo para diagnosticar).
+
+| Plataforma | Archivo de salida predeterminado | Ejecución |
 |---|---|---|
-| **El Parce** | Camiseta tricolor genérica, gorra, tenis llamativos y carriel paisa | Equilibrio: velocidad 92 / agilidad 92 / estilo 96 |
-| **El Frío** | Gorra blanca, rompevientos negro con cremallera y jean azul claro | Corte Fino: aceleración lateral reactiva |
-| **El Chispas** | Gorra negra plana, buso blanco con cruz plateada y jean roto | Pura Candela: mayor velocidad lateral punta |
+| Windows Desktop | `export/CorraNero.exe` | Doble clic al `.exe`; recursos integrados. |
+| Linux/X11 | `export/CorraNero.x86_64` | `chmod +x CorraNero.x86_64 && ./CorraNero.x86_64`. |
+| macOS | `export/CorraNero-macOS.zip` (app universal) | Descomprime y abre `CorraNero.app`. |
 
-Tu elección queda guardada en `user://player_prefs.cfg` y se carga de nuevo al iniciar.
+El preset **macOS** produce un build de prueba sin firma de Developer ID ni notarización. Para distribución pública se necesita una identidad/certificado Apple Developer, firma de código, un perfil adecuado y notarización desde macOS; esos secretos se configuran localmente en el preset, no se guardan en Git.
 
-## Qué hay dentro
+### Abrir la app macOS sin firmar (prueba local)
 
-- **Calle colombiana reciclada**: 3 carriles con asfalto remendado, líneas gastadas, andenes, banderines tricolores, cables eléctricos, casas de ladrillo y colores vivos, tiendas de barrio con letreros `Label3D`, palmeras, ropa tendida y carteles de "Se arrienda".
-- **Obstáculos altos y bajos**: los bajos se saltan; los altos obligan a cambiar de carril. Incluye 7 vehículos, 8 objetos de calle y 5 NPC.
-- **Salto con tolerancia**: gravedad sencilla, *coyote time* y *buffer de salto*, con animación aérea y squash & stretch.
-- **Humor callejero**: casi choques con frases como "¡Pilas, parce!", pitidos visuales "¡PIIIII!", sustos de NPC, rachas de esquives ("¡Qué berraquera!") y frases graciosas de Game Over.
-- **Interfaz**: HUD tricolor, puntuación, récord de sesión, selector de personajes, pausa y Game Over con desenfoque de fondo uniforme.
+1. Descomprime el ZIP.
+2. Haz clic derecho en `CorraNero.app` → **Abrir** → confirma **Abrir** en Gatekeeper.
+3. Si macOS la bloquea igualmente, en **Ajustes del Sistema → Privacidad y seguridad** pulsa **Abrir igualmente** después del primer intento. También se puede quitar la cuarentena localmente con `xattr -dr com.apple.quarantine CorraNero.app`.
 
-## Estructura del proyecto
+No omitas esta advertencia para software de procedencia desconocida; aplica solo al build que tú mismo exportaste.
 
-```
-Juego 3D/
-├── project.godot            ← configuración y action "jump"
-├── export_presets.cfg       ← preset "Windows Desktop" para exportar
-├── REFERENCIAS.md           ← investigación cultural usada como inspiración
-├── icon.svg
-├── scenes/
-│   ├── main.tscn            ← escena principal y menús
-│   ├── street.tscn          ← calle + decoración reciclada
-│   ├── player.tscn          ← corredor y sensor de casi choque
-│   ├── vehicle.tscn         ← 7 vehículos configurables
-│   ├── street_prop.tscn     ← 8 obstáculos de calle configurables
-│   ├── npc.tscn             ← 5 NPC configurables
-│   ├── character_card.tscn  ← tarjeta con pedestal 3D en vivo
-│   └── character_select.tscn← selector con desenfoque de fondo
-├── scripts/                 ← lógica separada por responsabilidad
-│   ├── main.gd, player.gd, street.gd, scenery.gd, vehicle.gd,
-│   ├── street_prop.gd, npc.gd, obstacle.gd, frases.gd,
-│   ├── character_data.gd, character_card.gd, character_select.gd,
-│   ├── follow_camera.gd, session.gd
-└── shaders/backdrop_blur.gdshader
-```
+## Probar el build exportado
 
-## Desarrollo y exportación
+- Ejecuta cada build en una máquina/VM del sistema de destino; no basta con que abra en el editor.
+- Comprueba selector, movimiento, salto, pausa, Game Over, resolución redimensionada y pantalla completa con F11.
+- Fuerza un choque con vehículo para ver fragmentos/chispas y sacudida; pasa rozando vehículos/NPC para probar pulso, onda y mensajes; salta un bache y aterriza para comprobar polvo/sacudida.
+- Cambia de carril y sobrevive unos segundos para revisar el polvo de carrera, la estela y el aumento del FOV; busca patrullas para comprobar las balizas (máximo tres activas).
+- En pausa, cambia con `Q` entre baja/media/alta y observa el pool, el ambiente y los destellos. Prueba las transiciones del selector, la pausa y Game Over.
+- Prueba audio normal y `M`; prueba `V` en un sistema con voz española y sin ella.
+- En Linux, si TTS está activado pero no aparece una voz, instala/configura un backend TTS compatible con la distribución; el audio y el juego siguen funcionando sin él.
+- Si un WAV opcional no suena, confirma que está dentro de `audio_propio/`, tiene el nombre exacto de la tabla y es un WAV legible por Godot. Reexporta después de añadirlo.
+- Si el juego se comporta distinto del editor, prueba con **Export With Debug**, mira la consola, confirma que `export_filter` incluye todos los recursos y que usas las plantillas de la misma versión.
 
-- Probado con **Godot 4.7.2**, sin plugins, sin modelos, texturas ni audio externos: todo son mallas primitivas, materiales de color, `Label3D` y GDScript.
-- Desde el editor: **Proyecto → Exportar → Windows Desktop → Export Project**. El preset ya está configurado en `export_presets.cfg` y genera `export/CorraNero.exe`.
-- Desde línea de comandos:
-  ```powershell
-  godot --headless --path . --export-release "Windows Desktop" export/CorraNero.exe
-  ```
-- Referencias visuales y de jerga: [REFERENCIAS.md](REFERENCIAS.md).
+## Lista antes de compartir con amigos
+
+- [ ] Exportar desde una versión estable de Godot 4.7.2+ con las plantillas instaladas.
+- [ ] Probar el paquete en un equipo limpio del sistema operativo de destino.
+- [ ] Confirmar que audio, controles, pausa, F11, salto, TTS opcional y niveles de efectos se comportan bien.
+- [ ] Si se usan WAV, verificar que se incluyan en la exportación; no son necesarios para una carpeta vacía.
+- [ ] No compartir `.godot/`, credenciales de firma ni claves privadas.
+- [ ] Revisar derechos de marcas, nombres, uniformes, referencias y contenido antes de publicar o monetizar. Este repositorio es un proyecto personal y no representa a entidades oficiales.

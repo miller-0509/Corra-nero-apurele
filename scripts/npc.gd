@@ -37,6 +37,7 @@ func _ready() -> void:
 	super._ready()
 	if not _built:
 		_rebuild()
+	play_spawn_entrance(_visual)
 
 
 func setup_npc(new_type: int, new_scale: float = 1.0) -> void:

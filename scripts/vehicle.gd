@@ -35,11 +35,15 @@ const TRONCAL_ROUTES: Array[String] = [
 @export var body_color := TAXI_YELLOW
 @export var glass_color := Color(0.42, 0.74, 0.96, 0.60)
 @export_range(0.8, 1.2) var size_scale := 1.0
+## Apariencia genérica de patrulla; no añade un tipo de obstáculo ni insignias/logos.
+@export var patrol_lights := false
 
 @onready var _visual: Node3D = $Visual as Node3D
 @onready var _collision: CollisionShape3D = $CollisionShape3D as CollisionShape3D
 
 var _built := false
+var _police_lights: Array[OmniLight3D] = []
+var _police_time := 0.0
 
 
 func _ready() -> void:
@@ -48,6 +52,7 @@ func _ready() -> void:
 	super._ready()
 	if not _built:
 		_rebuild()
+	play_spawn_entrance(_visual)
 
 
 ## Configura variante, color y escala antes o después de entrar a la escena.
@@ -57,6 +62,47 @@ func setup_vehicle(new_variant: int, new_color: Color, new_scale: float = 1.0) -
 	size_scale = new_scale
 	if is_inside_tree():
 		_rebuild()
+
+
+## Luces genéricas roja/azul; EffectsManager limita a tres vehículos activos.
+func activate_patrol_lights() -> void:
+	if not patrol_lights or not _police_lights.is_empty():
+		return
+	var red_mat := make_material(Color(1.0, 0.08, 0.12), 0.2, 0.0, false, 1.4)
+	var blue_mat := make_material(Color(0.08, 0.3, 1.0), 0.2, 0.0, false, 1.4)
+	var bar := BoxMesh.new()
+	bar.size = Vector3(0.68, 0.12, 0.22)
+	var roof_y := minf(obstacle_height - 0.08, 2.45)
+	add_mesh_part(_visual, bar, make_material(Color(0.12, 0.13, 0.16), 0.35), Vector3(0.0, roof_y, 0.0))
+	var bulb := BoxMesh.new()
+	bulb.size = Vector3(0.22, 0.1, 0.18)
+	add_mesh_part(_visual, bulb, red_mat, Vector3(-0.2, roof_y + 0.06, 0.0))
+	add_mesh_part(_visual, bulb, blue_mat, Vector3(0.2, roof_y + 0.06, 0.0))
+	# Dos luces baratas, sin sombras, con alcance corto.
+	for i in 2:
+		var light := OmniLight3D.new()
+		light.name = "PatrolLight_%d" % i
+		light.light_color = Color(1.0, 0.06, 0.10) if i == 0 else Color(0.08, 0.28, 1.0)
+		light.light_energy = 0.0
+		light.omni_range = 4.0
+		light.shadow_enabled = false
+		light.position = Vector3(-0.34 if i == 0 else 0.34, minf(obstacle_height - 0.1, 2.5), 0.0)
+		add_child(light)
+		_police_lights.append(light)
+
+
+func set_patrol_lights_active(active: bool) -> void:
+	for light in _police_lights:
+		light.visible = active
+
+
+func _process(delta: float) -> void:
+	if _police_lights.is_empty():
+		return
+	_police_time += delta
+	for i in _police_lights.size():
+		var pulse := maxf(sin(_police_time * 15.0 + float(i) * PI), 0.0)
+		_police_lights[i].light_energy = pulse * 1.2
 
 
 func _rebuild() -> void:
