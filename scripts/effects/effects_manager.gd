@@ -5,8 +5,8 @@ extends Node3D
 @export_group("Calidad")
 ## 0 = baja, 1 = media, 2 = alta.
 @export_range(0, 2, 1) var calidad_efectos := 1
-@export_range(4, 24, 1) var max_particle_emitters := 14
-@export_range(8, 48, 1) var max_crash_fragments := 28
+@export_range(4, 16, 1) var max_particle_emitters := 8
+@export_range(8, 32, 1) var max_crash_fragments := 18
 @export_range(0, 3, 1) var max_active_patrol_lights := 3
 
 @export_group("Impacto")
@@ -70,12 +70,12 @@ func register_patrol_vehicle(vehicle: VehicleObstacle) -> bool:
 
 
 func _apply_quality() -> void:
-	var amount_scale: float = [0.45, 0.75, 1.0][calidad_efectos]
+	var amount_scale: float = [0.35, 0.6, 0.8][calidad_efectos]
 	for emitter in _pool:
 		emitter.amount = maxi(int(emitter.get_meta("base_amount", 10) * amount_scale), 3)
 	for emitter in _ambient_emitters:
 		emitter.emitting = calidad_efectos == 2
-		emitter.amount = 8 if calidad_efectos == 2 else 1
+		emitter.amount = 4 if calidad_efectos == 2 else 1
 
 
 func emit_crash(world_position: Vector3, colors: Array[Color], vehicle_hit: bool) -> void:
@@ -183,7 +183,7 @@ func _create_particle_pool() -> void:
 		emitter.emitting = false
 		emitter.explosiveness = 0.92
 		emitter.lifetime = 0.62
-		emitter.amount = 10
+		emitter.amount = 6
 		emitter.direction = Vector3(0.0, 1.0, 0.0)
 		emitter.spread = 85.0
 		emitter.gravity = Vector3(0.0, -5.0, 0.0)
@@ -201,7 +201,7 @@ func _create_particle_pool() -> void:
 		emitter.mesh = particle_mesh
 		emitter.add_to_group("pooled_effects")
 		emitter.set_meta("busy_until", 0.0)
-		emitter.set_meta("base_amount", 10)
+		emitter.set_meta("base_amount", 6)
 		add_child(emitter)
 		_pool.append(emitter)
 
@@ -216,7 +216,7 @@ func _emit_burst(position_world: Vector3, kind: String, tint: Color, amount: int
 			break
 	if emitter == null:
 		return
-	var scale_factor: float = [0.45, 0.75, 1.0][calidad_efectos]
+	var scale_factor: float = [0.35, 0.6, 0.8][calidad_efectos]
 	emitter.amount = maxi(int(amount * scale_factor), 3)
 	emitter.position = position_world
 	emitter.lifetime = 0.42 if kind == "sparks" else 0.62

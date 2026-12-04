@@ -1,9 +1,9 @@
 class_name Player
 extends Area3D
 ## Personaje corredor jugable de Corra ñero, apúrele!!!
-## - 0: El Parce (camiseta tricolor genérica, gorra, tenis llamativos y carriel paisa)
-## - 1: El Frío (gorra blanca, chaqueta rompevientos negra, jean azul claro)
-## - 2: El Chispas (gorra negra plana, buso blanco hueso con cadena de cruz, jean roto)
+## - Chirretico 1: camiseta tricolor genérica, gorra, tenis y carriel.
+## - Chirretico 2: gorra blanca, rompevientos negro y jean azul claro.
+## - Chirretico 3: gorra negra, buso blanco con cadena de cruz y jean roto.
 ## Incluye movimiento lateral fluido, salto con gravedad simple, coyote time,
 ## buffer de salto, animación aérea y squash & stretch al despegar y aterrizar.
 
@@ -14,7 +14,7 @@ signal lane_changed(world_position: Vector3, accent_color: Color)
 enum AnimMode { IDLE, SHOWCASE, RUNNING, PAUSED, GAME_OVER }
 
 @export_group("Personaje")
-@export_enum("El Parce (Tricolor)", "El Frío (Estratega)", "El Chispas (Carismático)") var character_id: int = CharacterData.Id.EL_PARCE
+@export_enum("Chirretico 1 (Tricolor)", "Chirretico 2 (Estratega)", "Chirretico 3 (Carismático)") var character_id: int = CharacterData.Id.EL_PARCE
 
 @export_group("Movimiento Lateral")
 ## Velocidad máxima lateral (unidades/segundo).
@@ -70,6 +70,7 @@ var _speed_factor := 1.0
 var _showcase_highlight := false
 var _game_over_tween: Tween
 var _squash_tween: Tween
+var _squash_factor := Vector3.ONE
 var _last_lane_effect_x := 0.0
 
 
@@ -116,6 +117,7 @@ func set_anim_mode(mode: AnimMode) -> void:
 			_visual_root.position = Vector3.ZERO
 			_visual_root.rotation.x = 0.0
 			_visual_root.scale = Vector3.ONE
+		_squash_factor = Vector3.ONE
 		if _body_pivot != null:
 			_body_pivot.scale = Vector3.ONE
 			_body_pivot.rotation = Vector3.ZERO
@@ -182,7 +184,7 @@ func _physics_process(delta: float) -> void:
 			position.y = 0.0
 			_velocity_y = 0.0
 			_is_grounded = true
-			_play_squash_stretch(Vector3(1.22, 0.78, 1.22), 0.16)
+			_play_squash_stretch(Vector3(1.035, 0.965, 1.035), 0.12)
 			landed.emit(global_position)
 
 
@@ -191,7 +193,7 @@ func _perform_jump() -> void:
 	_velocity_y = jump_force
 	_coyote_timer = 0.0
 	_jump_buffer_timer = 0.0
-	_play_squash_stretch(Vector3(0.84, 1.24, 0.84), 0.15)
+	_play_squash_stretch(Vector3(0.97, 1.04, 0.97), 0.12)
 	jump_started.emit(global_position)
 
 
@@ -210,15 +212,15 @@ func _get_effect_accent() -> Color:
 	return profile["accent_color"] as Color
 
 
-## Efecto squash & stretch al despegar y aterrizar usando Tween sobre VisualRoot.
+## Squash & stretch sutil solo en el torso, nunca escala el modelo completo.
 func _play_squash_stretch(target_scale: Vector3, duration: float) -> void:
-	if _visual_root == null:
+	if _body_pivot == null:
 		return
 	if _squash_tween != null and _squash_tween.is_valid():
 		_squash_tween.kill()
-	_visual_root.scale = target_scale
+	_squash_factor = target_scale
 	_squash_tween = create_tween()
-	_squash_tween.tween_property(_visual_root, "scale", Vector3.ONE, duration) \
+	_squash_tween.tween_property(self, "_squash_factor", Vector3.ONE, duration) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
@@ -257,7 +259,7 @@ func _update_signature_pose(delta: float, target_yaw: float) -> void:
 	_visual_root.position = _visual_root.position.lerp(Vector3.ZERO, smooth)
 
 	var squash := 1.0 + breath * 0.018
-	_body_pivot.scale = Vector3(1.0 / sqrt(squash), squash, 1.0 / sqrt(squash))
+	_body_pivot.scale = Vector3(1.0 / sqrt(squash), squash, 1.0 / sqrt(squash)) * _squash_factor
 
 	if character_id == CharacterData.Id.EL_FRIO:
 		# Pose relajada con mano derecha cerca de la boca/mentón.
@@ -289,7 +291,7 @@ func _update_signature_pose(delta: float, target_yaw: float) -> void:
 		_left_leg_pivot.rotation.x = lerpf(_left_leg_pivot.rotation.x, -0.10, smooth)
 		_right_leg_pivot.rotation.x = lerpf(_right_leg_pivot.rotation.x, 0.12, smooth)
 	else:
-		# El Parce Tricolor: saludo alegre levantando el brazo derecho con energía.
+		# Chirretico 1 Tricolor: saludo alegre levantando el brazo derecho con energía.
 		_body_pivot.position.y = _base_body_y + absf(sin(_anim_time * 2.0)) * 0.035
 		_body_pivot.rotation.x = lerpf(_body_pivot.rotation.x, -0.04, smooth)
 		_body_pivot.rotation.y = lerpf(_body_pivot.rotation.y, sin(_anim_time * 1.4) * 0.08, smooth)
@@ -330,7 +332,7 @@ func _update_run_animation(delta: float) -> void:
 	_body_pivot.rotation.x = lerpf(_body_pivot.rotation.x, -0.09, smooth)
 	_body_pivot.rotation.y = stride * 0.09
 	var stretch := 1.0 + (lift - 0.5) * 0.075
-	_body_pivot.scale = Vector3(1.0 / sqrt(stretch), stretch, 1.0 / sqrt(stretch))
+	_body_pivot.scale = Vector3(1.0 / sqrt(stretch), stretch, 1.0 / sqrt(stretch)) * _squash_factor
 
 	_head_pivot.rotation.z = -stride * 0.04
 	_head_pivot.rotation.y = lerpf(_head_pivot.rotation.y, 0.0, smooth)
@@ -355,7 +357,7 @@ func _update_jump_animation(delta: float) -> void:
 	_body_pivot.position.y = lerpf(_body_pivot.position.y, _base_body_y + 0.08, smooth)
 	_body_pivot.rotation.x = lerpf(_body_pivot.rotation.x, -0.14 if _velocity_y > 0.0 else 0.08, smooth)
 	_body_pivot.rotation.y = lerpf(_body_pivot.rotation.y, 0.0, smooth)
-	_body_pivot.scale = _body_pivot.scale.lerp(Vector3.ONE, smooth)
+	_body_pivot.scale = _body_pivot.scale.lerp(_squash_factor, smooth)
 
 
 func _play_game_over_animation() -> void:

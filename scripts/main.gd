@@ -154,16 +154,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		_show_audio_status("Audio: %s" % ("silenciado" if muted else "activo"))
 		get_viewport().set_input_as_handled()
 		return
-	if event.is_action_pressed("toggle_voice"):
-		var voice_on := audio_feedback.toggle_voice()
-		_show_audio_status("Voz: %s" % ("activada" if voice_on else "no disponible / apagada"))
-		get_viewport().set_input_as_handled()
-		return
-	if event.is_action_pressed("cycle_voice_level"):
-		var level_name := audio_feedback.cycle_voice_level()
-		_show_audio_status("Nivel de voz: %s" % level_name)
-		get_viewport().set_input_as_handled()
-		return
 	if event.is_action_pressed("cycle_effect_quality") and state == State.PAUSED:
 		_cycle_effect_quality()
 		get_viewport().set_input_as_handled()
@@ -187,6 +177,7 @@ func _apply_selected_character(character_id: int) -> void:
 
 func _enter_state(new_state: State) -> void:
 	state = new_state
+	character_select.set_preview_active(state == State.MENU)
 	_transition_panel(character_select, $UI/CharacterSelect/Center/Layout, state == State.MENU)
 	_transition_panel(pause_menu, $UI/PauseMenu/Center/PauseCard, state == State.PAUSED)
 	_transition_panel(game_over_ui, $UI/GameOver/Center/OverCard, state == State.GAME_OVER)
@@ -319,7 +310,6 @@ func _on_player_area_entered(area: Area3D) -> void:
 	final_score_label.text = "Puntuación: %d" % current_score
 	best_score_label.text = "Récord: %d" % Session.best_score
 	hud_best_label.text = str(Session.best_score)
-	audio_feedback.speak_phrase(over_flavor_label.text)
 	_enter_state(State.GAME_OVER)
 	restart_button.grab_focus()
 
@@ -374,8 +364,6 @@ func _trigger_near_miss(obstacle: Obstacle) -> void:
 	obstacle.trigger_near_miss_reaction(phrase, frases.honk_text)
 	if obstacle.reaction_category == "vehicle":
 		audio_feedback.play_cue("honk")
-	audio_feedback.speak_phrase(phrase)
-
 	if near_miss_combo >= 2:
 		_show_combo_banner("%s  x%d" % [frases.pick_combo(), near_miss_combo])
 		audio_feedback.play_cue("combo")
@@ -489,6 +477,9 @@ func _show_audio_status(text_value: String) -> void:
 
 func _transition_panel(panel: Control, content: Control, show_panel: bool) -> void:
 	var key := str(panel.get_instance_id())
+	# El selector calcula una escala responsiva propia; no la sobreescribe
+	# con la animación genérica de entrada.
+	var scale_content := panel != character_select
 	if _panel_tweens.has(key):
 		var old_tween: Tween = _panel_tweens[key]
 		if old_tween.is_valid():
@@ -496,10 +487,12 @@ func _transition_panel(panel: Control, content: Control, show_panel: bool) -> vo
 	if show_panel:
 		panel.visible = true
 		panel.modulate.a = 0.0
-		content.scale = Vector2(0.97, 0.97)
+		if scale_content:
+			content.scale = Vector2(0.97, 0.97)
 		var intro := create_tween().set_parallel(true)
 		intro.tween_property(panel, "modulate:a", 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		intro.tween_property(content, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		if scale_content:
+			intro.tween_property(content, "scale", Vector2.ONE, 0.24).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		_panel_tweens[key] = intro
 	else:
 		if not panel.visible:
@@ -509,6 +502,7 @@ func _transition_panel(panel: Control, content: Control, show_panel: bool) -> vo
 		outro.tween_callback(func() -> void:
 			panel.visible = false
 			panel.modulate.a = 1.0
-			content.scale = Vector2.ONE
+			if scale_content:
+				content.scale = Vector2.ONE
 		)
 		_panel_tweens[key] = outro

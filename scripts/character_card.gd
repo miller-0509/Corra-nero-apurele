@@ -1,11 +1,11 @@
 class_name CharacterCard
 extends PanelContainer
-## Tarjeta interactiva con pedestal 3D en vivo para seleccionar uno de los
-## dos personajes del Dúo Urbano. Muestra pose real, descripción y estadísticas.
+## Tarjeta interactiva con pedestal 3D para seleccionar uno de los tres
+## Chirreticos jugables. Muestra pose, descripción y estadísticas.
 
 signal card_selected(character_id: int)
 
-@export_enum("El Parce (Tricolor)", "El Frío (Estratega)", "El Chispas (Carismático)") var character_id: int = CharacterData.Id.EL_PARCE
+@export_enum("Chirretico 1 (Tricolor)", "Chirretico 2 (Estratega)", "Chirretico 3 (Carismático)") var character_id: int = CharacterData.Id.EL_PARCE
 
 @onready var _name_label: Label = $Margin/VBox/Header/TitleBox/NameLabel as Label
 @onready var _role_label: Label = $Margin/VBox/Header/TitleBox/RoleLabel as Label
@@ -22,6 +22,7 @@ signal card_selected(character_id: int)
 
 @onready var _preview_player: Player = $Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage/PreviewPlayer as Player
 @onready var _preview_camera: Camera3D = $Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage/Camera3D as Camera3D
+@onready var _preview_viewport: SubViewport = $Margin/VBox/PreviewFrame/ViewportContainer/SubViewport as SubViewport
 @onready var _pedestal_ring: MeshInstance3D = $Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage/PedestalRing as MeshInstance3D
 @onready var _rim_light: OmniLight3D = $Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage/RimLight as OmniLight3D
 
@@ -36,7 +37,7 @@ func _ready() -> void:
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	mouse_entered.connect(_on_mouse_entered)
 	mouse_exited.connect(_on_mouse_exited)
-	_preview_camera.look_at(Vector3(0.0, 0.96, 0.0))
+	_preview_camera.look_at(Vector3(0.0, 1.0, 0.0))
 	setup_card(character_id)
 
 
@@ -78,6 +79,16 @@ func set_selected(selected: bool) -> void:
 	if is_node_ready():
 		_preview_player.set_showcase_highlight(selected)
 		_refresh_visual_state()
+
+
+## Detiene la animación/render 3D del pedestal cuando el selector no está en pantalla.
+func set_preview_active(active: bool) -> void:
+	if not is_node_ready():
+		return
+	_preview_player.set_process(active)
+	_preview_player.set_physics_process(false)
+	_preview_viewport.render_target_update_mode = \
+		SubViewport.UPDATE_WHEN_PARENT_VISIBLE if active else SubViewport.UPDATE_DISABLED
 
 
 func _gui_input(event: InputEvent) -> void:

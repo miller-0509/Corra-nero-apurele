@@ -1,9 +1,9 @@
 class_name CharacterData
 extends RefCounted
 ## Catálogo de personajes jugables de Corra ñero, apúrele!!!
-## - 0: El Parce (camiseta tricolor genérica, gorra, tenis llamativos y carriel pequeño)
-## - 1: El Frío (gorra blanca, chaqueta rompevientos negra, jean azul claro)
-## - 2: El Chispas (gorra negra plana, buso blanco hueso con cadena de cruz, jean roto)
+## - Chirretico 1: camiseta tricolor, gorra, tenis llamativos y carriel pequeño.
+## - Chirretico 2: gorra blanca, chaqueta rompevientos negra, jean azul claro.
+## - Chirretico 3: gorra negra plana, buso blanco hueso con cadena de cruz, jean roto.
 
 enum Id { EL_PARCE = 0, EL_FRIO = 1, EL_CHISPAS = 2 }
 
@@ -15,7 +15,7 @@ static func get_profile(character_id: int) -> Dictionary:
 		Id.EL_FRIO:
 			return {
 				"id": Id.EL_FRIO,
-				"name": "EL FRÍO",
+				"name": "CHIRRETICO 2",
 				"role": "Estratega / Serio",
 				"quote": "«Tranquilo, parce, todo calculado»",
 				"attitude": "Mirada pícara, mente fría y cero afán. Lee el trancón antes que nadie y hace quiebres al milímetro.",
@@ -32,7 +32,7 @@ static func get_profile(character_id: int) -> Dictionary:
 		Id.EL_CHISPAS:
 			return {
 				"id": Id.EL_CHISPAS,
-				"name": "EL CHISPAS",
+				"name": "CHIRRETICO 3",
 				"role": "Carismático / Extrovertido",
 				"quote": "«¡Hágale pues, a toda mecha!»",
 				"attitude": "Sonrisa imparable y pura energía de cuadra. Cruza entre taxis amarillos y busetas con todo el flow.",
@@ -49,7 +49,7 @@ static func get_profile(character_id: int) -> Dictionary:
 		_:
 			return {
 				"id": Id.EL_PARCE,
-				"name": "EL PARCE",
+				"name": "CHIRRETICO 1",
 				"role": "Tricolor / Todoterreno",
 				"quote": "«¡De una, con toda la berraquera!»",
 				"attitude": "Camiseta tricolor, carriel al hombro y tenis listos para saltar huecos, barandas y chivas por toda la cuadra.",

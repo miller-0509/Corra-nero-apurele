@@ -1,17 +1,13 @@
 class_name AudioFeedback
 extends Node
-## Audio breve sintetizado por código; WAV opcionales pueden reemplazarlo.
-## TTS usa las voces del sistema solo si existen y si se activa con V.
+## Efectos sonoros sintetizados por GDScript; WAV opcionales pueden reemplazarlos.
 
 @export_group("Audio")
 @export var muted := false
-@export var voice_enabled := false
-@export_range(0, 2, 1) var voice_level := 1
 @export var master_volume_db := -5.0
 @export var external_audio_folder := "res://audio_propio/"
 
 const SAMPLE_RATE := 22050
-const VOICE_LEVEL_NAMES: Array[String] = ["Suave", "De barrio", "Entusiasta"]
 const AUDIO_FILES := {
 	"jump": "salto.wav",
 	"landing": "aterrizaje.wav",
@@ -23,13 +19,10 @@ const AUDIO_FILES := {
 
 var _players: Dictionary = {}
 var _streams: Dictionary = {}
-var _voice_id := ""
-var _tts_available := false
 
 
 func _ready() -> void:
 	_build_procedural_streams()
-	_find_voice()
 	for cue: String in AUDIO_FILES:
 		var audio_player := AudioStreamPlayer.new()
 		audio_player.name = "Audio_" + cue
@@ -60,66 +53,7 @@ func toggle_mute() -> bool:
 	var master_bus := AudioServer.get_bus_index("Master")
 	if master_bus >= 0:
 		AudioServer.set_bus_mute(master_bus, muted)
-	if muted and _tts_available and DisplayServer.tts_is_speaking():
-		DisplayServer.tts_stop()
 	return muted
-
-
-func toggle_voice() -> bool:
-	voice_enabled = not voice_enabled
-	if voice_enabled:
-		_find_voice()
-		if not _tts_available:
-			voice_enabled = false
-	return voice_enabled
-
-
-func cycle_voice_level() -> String:
-	voice_level = (voice_level + 1) % VOICE_LEVEL_NAMES.size()
-	return VOICE_LEVEL_NAMES[voice_level]
-
-
-func get_voice_level_name() -> String:
-	return VOICE_LEVEL_NAMES[voice_level]
-
-
-func speak_phrase(text: String) -> void:
-	if muted or not voice_enabled:
-		return
-	_find_voice()
-	if not _tts_available:
-		voice_enabled = false
-		return
-	var rate: float = [0.88, 1.0, 1.12][voice_level]
-	var pitch: float = [0.94, 1.0, 1.06][voice_level]
-	DisplayServer.tts_speak(_apply_language_level(text), _voice_id, 72, pitch, rate, 0, true)
-
-
-func _apply_language_level(text: String) -> String:
-	# Solo ajusta el registro de la voz; el texto visible y las mecánicas no cambian.
-	var spoken := text
-	if voice_level == 0:
-		spoken = spoken.replace("parce", "amigo")
-		spoken = spoken.replace("home", "oye")
-		spoken = spoken.replace("chimba", "chévere")
-		spoken = spoken.replace("berraquera", "muy bien")
-	elif voice_level == 2:
-		spoken = spoken.replace("amigo", "parce")
-		spoken = spoken.replace("Cuidado", "Pilas")
-		spoken = spoken.replace("por un pelito", "uy, por poquito")
-	return spoken
-
-
-func _find_voice() -> void:
-	_tts_available = false
-	_voice_id = ""
-	# TTS depende del sistema operativo; si no hay voz en español,
-	# el resto del juego sigue usando audio procedural sin errores.
-	var voices := DisplayServer.tts_get_voices_for_language("es")
-	if voices.is_empty():
-		return
-	_voice_id = voices[0]
-	_tts_available = true
 
 
 func _build_procedural_streams() -> void:

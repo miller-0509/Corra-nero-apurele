@@ -290,13 +290,13 @@ theme_override_constants/separation = 10
 [node name="Caption" type="Label" parent="UI/HUD/RunnerPanel/HBox"]
 theme_override_colors/font_color = Color(0.68, 0.74, 0.82, 1)
 theme_override_font_sizes/font_size = 13
-text = "PARCE"
+text = "CORREDOR"
 vertical_alignment = 1
 
 [node name="RunnerLabel" type="Label" parent="UI/HUD/RunnerPanel/HBox"]
 theme_override_colors/font_color = Color(0.99, 0.82, 0.09, 1)
 theme_override_font_sizes/font_size = 18
-text = "EL PARCE"
+text = "CHIRRETICO 1"
 vertical_alignment = 1
 
 [node name="ComboPanel" type="PanelContainer" parent="UI/HUD"]
@@ -452,7 +452,7 @@ horizontal_alignment = 1
 [node name="HintLabel" type="Label" parent="UI/PauseMenu/Center/PauseCard/VBox"]
 theme_override_colors/font_color = Color(1, 1, 1, 0.68)
 theme_override_font_sizes/font_size = 15
-text = "A/D moverse · Espacio/W/↑ saltar · ESC reanudar · Q efectos · M audio · V voz · N nivel voz · F11 pantalla"
+text = "A/D moverse · Espacio/W/↑ saltar · ESC reanudar · Q efectos · M audio · F11 pantalla"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="UI/PauseMenu/Center/PauseCard/VBox"]

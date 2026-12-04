@@ -1,6 +1,6 @@
 # Corra ñero, apúrele!!!
 
-Runner 3D de escritorio ambientado en una calle colombiana. Hecho con Godot 4.7.2 y GDScript: personajes, vehículos, calle, partículas y sonidos de respaldo se crean en tiempo de ejecución con primitivas y código propio. La voz TTS es opcional y depende de las voces instaladas en el sistema.
+Runner 3D de escritorio ambientado en una calle colombiana. Hecho con Godot 4.7.2 y GDScript: personajes, vehículos, calle, partículas y sonidos se crean en tiempo de ejecución con primitivas y código propio.
 
 > **Proyecto personal / distribución:** el juego incorpora referencias a marcas reales y representación visual de policía, junto con lenguaje callejero colombiano. No está pensado para publicarse tal cual, para uso comercial ni como producto oficial. Revisa permisos, marcas y derechos de terceros antes de compartirlo públicamente. Las formas y balizas policiales de esta versión son genéricas; no se incluyen logotipos ni assets oficiales externos.
 
@@ -10,7 +10,7 @@ Runner 3D de escritorio ambientado en una calle colombiana. Hecho con Godot 4.7.
 - **Para jugar la versión exportada:** Windows 10/11 de 64 bits; no requiere instalar Godot.
 - **Gráficos:** renderizador `GL Compatibility` (OpenGL 3.3), apropiado para un 3D sencillo y compatible con gráficas integradas. Usa MSAA 2× para suavizar bordes sin elevar mucho el coste.
 - **Plataformas exportables:** Windows Desktop, Linux/X11 y macOS. El preset de cada plataforma está en `export_presets.cfg`.
-- **Sin dependencias externas:** no hay plugins, modelos ni texturas descargadas. El TTS puede no estar disponible en Linux si el sistema no tiene una voz española instalada.
+- **Sin dependencias externas:** no hay plugins, modelos, texturas ni audio descargados. Los efectos de sonido se sintetizan en GDScript o se pueden reemplazar con WAV propios.
 
 ## Controles
 
@@ -21,13 +21,19 @@ Runner 3D de escritorio ambientado en una calle colombiana. Hecho con Godot 4.7.
 | Pausar / reanudar | `ESC` |
 | Alternar pantalla completa | `F11` |
 | Silenciar / activar audio | `M` |
-| Activar / desactivar voz TTS | `V` |
-| Cambiar nivel de voz | `N` |
 | Cambiar calidad de efectos (solo en pausa) | `Q` o botón en el menú |
 | Seleccionar personaje | Clic o `←` / `→` |
 | Confirmar selección | `Enter` |
 
-`N` alterna el registro de voz TTS entre **Suave**, **De barrio** y **Entusiasta** (cambia algunas expresiones habladas y la prosodia; no cambia el texto en pantalla). Si no hay voces TTS en español, el interruptor de voz se desactiva sin impedir el juego. `M` silencia los sonidos procedurales y también detiene TTS activo.
+`M` silencia o reactiva todos los efectos sonoros.
+
+## Personajes jugables
+
+| Nombre | Diseño |
+|---|---|
+| **Chirretico 1** | Camiseta tricolor, gorra, tenis llamativos y carriel. |
+| **Chirretico 2** | Gorra blanca, chaqueta rompevientos negra y jean azul claro. |
+| **Chirretico 3** | Gorra negra, buso blanco con cadena de cruz y jean roto. |
 
 ## Descargar y ejecutar
 
@@ -52,7 +58,10 @@ Clona o descarga el repositorio, abre `project.godot` en Godot 4.7.2+ y pulsa **
 - **Ambiente:** pocos papeles volando, activos solo en calidad alta.
 - **Calidad de efectos:** baja, media y alta. `Q` o el botón de pausa. Baja reduce partículas, apaga destellos/ondas/estela y desactiva el ambiente.
 - **Audio procedural:** efectos sintetizados por GDScript si no se colocan WAV opcionales.
-- **Ajustes en el Inspector:** `CameraShake` expone intensidades/duración/decaimiento, FOV base/máximo y suavidad. `EffectsManager` expone nivel, límites del pool y cantidades. `AudioFeedback` expone silencio, TTS, registro de voz, volumen y ruta de audio.
+- **Ajustes en el Inspector:** `CameraShake` expone intensidades/duración/decaimiento, FOV base/máximo y suavidad. `EffectsManager` expone nivel, límites del pool y cantidades. `AudioFeedback` expone silencio, volumen y ruta de audio.
+- **Optimización:** los tres pedestales 3D dejan de renderizar y animarse durante la carrera; la decoración lejana no proyecta sombras; las partículas usan un pool reducido.
+- **Selector adaptable:** las tres tarjetas se escalan para caber en la resolución disponible y la cámara de previsualización aleja el tercer modelo para mostrarlo completo.
+- **Pantalla completa:** F11 alterna ventana/pantalla completa. La UI conserva el aspecto 16:9 al cambiar resolución; en monitores con otra proporción puede dejar bandas para no estirar ni desordenar los elementos.
 
 ### Audio opcional (`audio_propio/`)
 
@@ -67,7 +76,7 @@ La carpeta existe y se exporta junto con todos los recursos. Puedes añadir WAV 
 | `pito.wav` | Vehículo cercano |
 | `combo.wav` | Racha de esquives |
 
-No se requiere TTS para jugar. La voz se consulta de forma segura al sistema; con la lista de voces vacía, `V` queda desactivada y no produce errores.
+La carpeta `audio_propio/` puede permanecer vacía: siempre se usan los sonidos sintetizados incluidos en el código.
 
 ## Estructura
 
@@ -129,8 +138,7 @@ No omitas esta advertencia para software de procedencia desconocida; aplica solo
 - Fuerza un choque con vehículo para ver fragmentos/chispas y sacudida; pasa rozando vehículos/NPC para probar pulso, onda y mensajes; salta un bache y aterriza para comprobar polvo/sacudida.
 - Cambia de carril y sobrevive unos segundos para revisar el polvo de carrera, la estela y el aumento del FOV; busca patrullas para comprobar las balizas (máximo tres activas).
 - En pausa, cambia con `Q` entre baja/media/alta y observa el pool, el ambiente y los destellos. Prueba las transiciones del selector, la pausa y Game Over.
-- Prueba audio normal y `M`; prueba `V` en un sistema con voz española y sin ella.
-- En Linux, si TTS está activado pero no aparece una voz, instala/configura un backend TTS compatible con la distribución; el audio y el juego siguen funcionando sin él.
+- Prueba audio normal y `M`; confirma que el juego también funciona con `audio_propio/` vacío.
 - Si un WAV opcional no suena, confirma que está dentro de `audio_propio/`, tiene el nombre exacto de la tabla y es un WAV legible por Godot. Reexporta después de añadirlo.
 - Si el juego se comporta distinto del editor, prueba con **Export With Debug**, mira la consola, confirma que `export_filter` incluye todos los recursos y que usas las plantillas de la misma versión.
 
@@ -138,7 +146,7 @@ No omitas esta advertencia para software de procedencia desconocida; aplica solo
 
 - [ ] Exportar desde una versión estable de Godot 4.7.2+ con las plantillas instaladas.
 - [ ] Probar el paquete en un equipo limpio del sistema operativo de destino.
-- [ ] Confirmar que audio, controles, pausa, F11, salto, TTS opcional y niveles de efectos se comportan bien.
+- [ ] Confirmar que audio, controles, pausa, F11, salto y niveles de efectos se comportan bien.
 - [ ] Si se usan WAV, verificar que se incluyan en la exportación; no son necesarios para una carpeta vacía.
 - [ ] No compartir `.godot/`, credenciales de firma ni claves privadas.
 - [ ] Revisar derechos de marcas, nombres, uniformes, referencias y contenido antes de publicar o monetizar. Este repositorio es un proyecto personal y no representa a entidades oficiales.
