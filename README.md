@@ -39,7 +39,7 @@ Runner 3D de escritorio ambientado en una calle colombiana. Hecho con Godot 4.7.
 
 ### Ejecutable Windows
 
-Descarga `CorraNero-Windows.zip` desde [Releases](https://github.com/miller-0509/Corra-nero-apurele/releases), extráelo y ejecuta `CorraNero.exe`. El paquete está exportado para Windows x86_64 y lleva los recursos integrados. Windows SmartScreen puede avisar que no está firmado; es esperable para un ejecutable personal sin certificado.
+Descarga [`CorraNero-Windows.zip` — v1.2](https://github.com/miller-0509/Corra-nero-apurele/releases/download/chirreticos-v1.2/CorraNero-Windows.zip), extráelo y ejecuta `CorraNero.exe`. El paquete está exportado para Windows x86_64 y lleva los recursos integrados. Windows SmartScreen puede avisar que no está firmado; es esperable para un ejecutable personal sin certificado.
 
 ### Desde Godot
 
