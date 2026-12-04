@@ -1,9 +1,8 @@
 # Caché e importaciones generadas por Godot 4
 .godot/
 
-# Archivos de exportación y depuración locales
-export_presets.cfg
-*.translation
+# Archivos de exportación generados (el .exe se publica en GitHub Releases)
+export/
 
 # Archivos del sistema operativo
 .DS_Store
