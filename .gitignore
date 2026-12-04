@@ -1,0 +1,10 @@
+# Caché e importaciones generadas por Godot 4
+.godot/
+
+# Archivos de exportación y depuración locales
+export_presets.cfg
+*.translation
+
+# Archivos del sistema operativo
+.DS_Store
+Thumbs.db

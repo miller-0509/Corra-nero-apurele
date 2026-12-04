@@ -1,0 +1,463 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+[ext_resource type="PackedScene" path="res://scenes/road.tscn" id="3_road"]
+[ext_resource type="Script" path="res://scripts/follow_camera.gd" id="4_camera"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_main"]
+sky_top_color = Color(0.24, 0.54, 0.88, 1)
+sky_horizon_color = Color(0.76, 0.88, 0.98, 1)
+ground_bottom_color = Color(0.28, 0.48, 0.26, 1)
+ground_horizon_color = Color(0.72, 0.84, 0.92, 1)
+sun_angle_max = 25.0
+
+[sub_resource type="Sky" id="Sky_main"]
+sky_material = SubResource("ProceduralSkyMaterial_main")
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 2
+sky = SubResource("Sky_main")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.75
+ambient_light_energy = 0.85
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.76, 0.88, 0.98, 1)
+fog_density = 1.0
+fog_depth_curve = 1.2
+fog_depth_begin = 54.0
+fog_depth_end = 114.0
+
+[sub_resource type="StyleBoxFlat" id="CardNeutral"]
+bg_color = Color(0.09, 0.1, 0.14, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.5, 0.8, 0.55)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_size = 20
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_offset = Vector2(0, 6)
+content_margin_left = 44.0
+content_margin_top = 36.0
+content_margin_right = 44.0
+content_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxFlat" id="CardDanger"]
+bg_color = Color(0.12, 0.09, 0.1, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.3, 0.26, 0.6)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_size = 20
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_offset = Vector2(0, 6)
+content_margin_left = 44.0
+content_margin_top = 36.0
+content_margin_right = 44.0
+content_margin_bottom = 36.0
+
+[sub_resource type="StyleBoxFlat" id="HudChip"]
+bg_color = Color(0.07, 0.08, 0.11, 0.84)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.14)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 18.0
+content_margin_top = 10.0
+content_margin_right = 18.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="KeyCap"]
+bg_color = Color(1, 1, 1, 0.12)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.28)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+content_margin_left = 11.0
+content_margin_top = 6.0
+content_margin_right = 11.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="BtnBlueNormal"]
+bg_color = Color(0.13, 0.45, 0.85, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_size = 8
+shadow_color = Color(0, 0, 0, 0.35)
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="BtnBlueHover"]
+bg_color = Color(0.2, 0.56, 0.98, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_size = 10
+shadow_color = Color(0, 0, 0, 0.4)
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="BtnBluePressed"]
+bg_color = Color(0.09, 0.34, 0.66, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.3)
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="BtnRedNormal"]
+bg_color = Color(0.82, 0.22, 0.18, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_size = 8
+shadow_color = Color(0, 0, 0, 0.35)
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="BtnRedHover"]
+bg_color = Color(0.95, 0.3, 0.25, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_size = 10
+shadow_color = Color(0, 0, 0, 0.4)
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="BtnRedPressed"]
+bg_color = Color(0.65, 0.16, 0.13, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_size = 2
+shadow_color = Color(0, 0, 0, 0.3)
+content_margin_left = 24.0
+content_margin_top = 14.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="BtnFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.65)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.3, 7.2)
+fov = 52.0
+script = ExtResource("4_camera")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 22, 10)
+light_color = Color(1, 0.97, 0.9, 1)
+light_energy = 1.15
+shadow_enabled = true
+shadow_blur = 2.0
+directional_shadow_max_distance = 95.0
+
+[node name="Road" parent="." instance=ExtResource("3_road")]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="Obstacles" type="Node3D" parent="."]
+
+[node name="SpawnTimer" type="Timer" parent="."]
+wait_time = 1.05
+autostart = false
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="Control" parent="UI"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ScorePanel" type="PanelContainer" parent="UI/HUD"]
+anchor_left = 0.5
+anchor_top = 0.0
+anchor_right = 0.5
+anchor_bottom = 0.0
+offset_left = -120.0
+offset_top = 16.0
+offset_right = 120.0
+offset_bottom = 110.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("HudChip")
+
+[node name="VBox" type="VBoxContainer" parent="UI/HUD/ScorePanel"]
+theme_override_constants/separation = 0
+
+[node name="ScoreCaption" type="Label" parent="UI/HUD/ScorePanel/VBox"]
+theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 14
+text = "PUNTOS"
+horizontal_alignment = 1
+
+[node name="ScoreLabel" type="Label" parent="UI/HUD/ScorePanel/VBox"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "0"
+horizontal_alignment = 1
+
+[node name="BestPanel" type="PanelContainer" parent="UI/HUD"]
+anchor_left = 1.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.0
+offset_left = -240.0
+offset_top = 16.0
+offset_right = -24.0
+offset_bottom = 70.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("HudChip")
+
+[node name="HBox" type="HBoxContainer" parent="UI/HUD/BestPanel"]
+theme_override_constants/separation = 10
+
+[node name="BestCaption" type="Label" parent="UI/HUD/BestPanel/HBox"]
+theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 15
+text = "MÁXIMO"
+vertical_alignment = 1
+
+[node name="BestLabel" type="Label" parent="UI/HUD/BestPanel/HBox"]
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 20
+text = "0"
+vertical_alignment = 1
+
+[node name="StartMenu" type="Control" parent="UI"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="UI/StartMenu"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.45)
+
+[node name="Center" type="CenterContainer" parent="UI/StartMenu"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="MenuCard" type="PanelContainer" parent="UI/StartMenu/Center"]
+theme_override_styles/panel = SubResource("CardNeutral")
+
+[node name="VBox" type="VBoxContainer" parent="UI/StartMenu/Center/MenuCard"]
+theme_override_constants/separation = 24
+
+[node name="TitleLabel" type="Label" parent="UI/StartMenu/Center/MenuCard/VBox"]
+theme_override_colors/font_color = Color(0.3, 0.65, 1, 1)
+theme_override_font_sizes/font_size = 56
+text = "CHIRRETICO RUNNER"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="UI/StartMenu/Center/MenuCard/VBox"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.78)
+theme_override_font_sizes/font_size = 20
+text = "Esquiva autos, baches y conos en la carretera"
+horizontal_alignment = 1
+
+[node name="ControlsRow" type="HBoxContainer" parent="UI/StartMenu/Center/MenuCard/VBox"]
+alignment = 1
+theme_override_constants/separation = 10
+
+[node name="KeyA" type="PanelContainer" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow"]
+theme_override_styles/panel = SubResource("KeyCap")
+
+[node name="Label" type="Label" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow/KeyA"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "A"
+horizontal_alignment = 1
+
+[node name="KeyD" type="PanelContainer" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow"]
+theme_override_styles/panel = SubResource("KeyCap")
+
+[node name="Label" type="Label" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow/KeyD"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "D"
+horizontal_alignment = 1
+
+[node name="OrLabel" type="Label" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 18
+text = "o"
+vertical_alignment = 1
+
+[node name="KeyLeft" type="PanelContainer" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow"]
+theme_override_styles/panel = SubResource("KeyCap")
+
+[node name="Label" type="Label" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow/KeyLeft"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "←"
+horizontal_alignment = 1
+
+[node name="KeyRight" type="PanelContainer" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow"]
+theme_override_styles/panel = SubResource("KeyCap")
+
+[node name="Label" type="Label" parent="UI/StartMenu/Center/MenuCard/VBox/ControlsRow/KeyRight"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "→"
+horizontal_alignment = 1
+
+[node name="PlayButton" type="Button" parent="UI/StartMenu/Center/MenuCard/VBox"]
+custom_minimum_size = Vector2(0, 64)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 26
+text = "JUGAR"
+theme_override_styles/normal = SubResource("BtnBlueNormal")
+theme_override_styles/hover = SubResource("BtnBlueHover")
+theme_override_styles/pressed = SubResource("BtnBluePressed")
+theme_override_styles/focus = SubResource("BtnFocus")
+
+[node name="PauseMenu" type="Control" parent="UI"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="UI/PauseMenu"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.55)
+
+[node name="Center" type="CenterContainer" parent="UI/PauseMenu"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="PauseCard" type="PanelContainer" parent="UI/PauseMenu/Center"]
+theme_override_styles/panel = SubResource("CardNeutral")
+
+[node name="VBox" type="VBoxContainer" parent="UI/PauseMenu/Center/PauseCard"]
+theme_override_constants/separation = 20
+
+[node name="TitleLabel" type="Label" parent="UI/PauseMenu/Center/PauseCard/VBox"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 48
+text = "PAUSA"
+horizontal_alignment = 1
+
+[node name="PauseScoreLabel" type="Label" parent="UI/PauseMenu/Center/PauseCard/VBox"]
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+text = "Puntos: 0"
+horizontal_alignment = 1
+
+[node name="HintLabel" type="Label" parent="UI/PauseMenu/Center/PauseCard/VBox"]
+theme_override_colors/font_color = Color(1, 1, 1, 0.6)
+theme_override_font_sizes/font_size = 17
+text = "Pulsa ESC para reanudar"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="UI/PauseMenu/Center/PauseCard/VBox"]
+custom_minimum_size = Vector2(0, 60)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "REANUDAR"
+theme_override_styles/normal = SubResource("BtnBlueNormal")
+theme_override_styles/hover = SubResource("BtnBlueHover")
+theme_override_styles/pressed = SubResource("BtnBluePressed")
+theme_override_styles/focus = SubResource("BtnFocus")
+
+[node name="GameOver" type="Control" parent="UI"]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Dim" type="ColorRect" parent="UI/GameOver"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.68)
+
+[node name="Center" type="CenterContainer" parent="UI/GameOver"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="OverCard" type="PanelContainer" parent="UI/GameOver/Center"]
+theme_override_styles/panel = SubResource("CardDanger")
+
+[node name="VBox" type="VBoxContainer" parent="UI/GameOver/Center/OverCard"]
+theme_override_constants/separation = 18
+
+[node name="TitleLabel" type="Label" parent="UI/GameOver/Center/OverCard/VBox"]
+theme_override_colors/font_color = Color(1, 0.35, 0.3, 1)
+theme_override_font_sizes/font_size = 52
+text = "GAME OVER"
+horizontal_alignment = 1
+
+[node name="FinalScoreLabel" type="Label" parent="UI/GameOver/Center/OverCard/VBox"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 30
+text = "Puntuación: 0"
+horizontal_alignment = 1
+
+[node name="BestScoreLabel" type="Label" parent="UI/GameOver/Center/OverCard/VBox"]
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+text = "Máximo: 0"
+horizontal_alignment = 1
+
+[node name="RestartButton" type="Button" parent="UI/GameOver/Center/OverCard/VBox"]
+custom_minimum_size = Vector2(0, 60)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "REINICIAR"
+theme_override_styles/normal = SubResource("BtnRedNormal")
+theme_override_styles/hover = SubResource("BtnRedHover")
+theme_override_styles/pressed = SubResource("BtnRedPressed")
+theme_override_styles/focus = SubResource("BtnFocus")
