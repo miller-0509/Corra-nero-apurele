@@ -243,6 +243,10 @@ func _populate_side(
 	var h_roof_mat := _tile_roof_mat if pattern % 2 == 0 else _zinc_roof_mat
 	Obstacle.add_mesh_part(slice, hill_roof, h_roof_mat, Vector3(side * hill_x, hill_y + hill_h + 0.65, 1.5))
 
+	# La decoración lejana no proyecta sombras: reduce mucho el coste de los shadow maps.
+	for decoration_mesh in slice.find_children("*", "MeshInstance3D", true, false):
+		(decoration_mesh as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
 
 func _add_pole(parent: Node3D, x: float, side: float, with_transformer: bool) -> void:
 	Obstacle.add_mesh_part(parent, _pole_mesh, _pole_mat, Vector3(x, 3.1, 0.0))
