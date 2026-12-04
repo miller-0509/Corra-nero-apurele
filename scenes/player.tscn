@@ -1,11 +1,16 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://scripts/player.gd" id="1_player"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_player"]
 size = Vector3(0.76, 1.55, 0.7)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_sensor"]
+size = Vector3(0.84, 1.6, 0.78)
+
 [node name="Player" type="Area3D"]
+collision_layer = 1
+collision_mask = 1
 script = ExtResource("1_player")
 
 [node name="VisualRoot" type="Node3D" parent="."]
@@ -13,3 +18,12 @@ script = ExtResource("1_player")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)
 shape = SubResource("BoxShape3D_player")
+
+[node name="NearMissSensor" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 2
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NearMissSensor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("BoxShape3D_sensor")

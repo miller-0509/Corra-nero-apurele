@@ -1,14 +1,16 @@
 [gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://scripts/road.gd" id="1_road"]
+[ext_resource type="Script" path="res://scripts/street.gd" id="1_street"]
 [ext_resource type="Script" path="res://scripts/scenery.gd" id="2_scenery"]
 
-[node name="Road" type="Node3D"]
-script = ExtResource("1_road")
+[node name="Street" type="Node3D"]
+script = ExtResource("1_street")
 
 [node name="StaticGeometry" type="Node3D" parent="."]
 
 [node name="MovingDashes" type="Node3D" parent="."]
+
+[node name="MovingOverhead" type="Node3D" parent="."]
 
 [node name="Scenery" type="Node3D" parent="."]
 script = ExtResource("2_scenery")

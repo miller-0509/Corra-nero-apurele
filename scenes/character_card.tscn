@@ -1,0 +1,252 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_player"]
+
+[sub_resource type="StyleBoxFlat" id="PreviewBg"]
+bg_color = Color(0.05, 0.06, 0.1, 0.65)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="Environment" id="PreviewEnv"]
+background_mode = 1
+background_color = Color(0.06, 0.07, 0.11, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.75, 0.82, 0.92, 1)
+ambient_light_energy = 0.85
+
+[sub_resource type="StandardMaterial3D" id="PedestalBaseMat"]
+albedo_color = Color(0.14, 0.16, 0.21, 1)
+roughness = 0.55
+metallic = 0.25
+
+[sub_resource type="CylinderMesh" id="PedestalBaseMesh"]
+material = SubResource("PedestalBaseMat")
+top_radius = 0.86
+bottom_radius = 0.96
+height = 0.14
+radial_segments = 24
+
+[sub_resource type="CylinderMesh" id="PedestalRingMesh"]
+top_radius = 0.92
+bottom_radius = 0.92
+height = 0.04
+radial_segments = 24
+
+[sub_resource type="StyleBoxFlat" id="BarBg"]
+bg_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="BarFillDefault"]
+bg_color = Color(0.24, 0.72, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="SkillBoxStyle"]
+bg_color = Color(1, 1, 1, 0.06)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[node name="CharacterCard" type="PanelContainer"]
+custom_minimum_size = Vector2(372, 466)
+script = ExtResource("1_card")
+
+[node name="Margin" type="MarginContainer" parent="."]
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="Margin"]
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Margin/VBox"]
+theme_override_constants/separation = 8
+
+[node name="TitleBox" type="VBoxContainer" parent="Margin/VBox/Header"]
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="NameLabel" type="Label" parent="Margin/VBox/Header/TitleBox"]
+theme_override_font_sizes/font_size = 24
+text = "EL FRÍO"
+
+[node name="RoleLabel" type="Label" parent="Margin/VBox/Header/TitleBox"]
+theme_override_colors/font_color = Color(0.68, 0.75, 0.85, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "Estratega / Serio"
+
+[node name="StatusBadge" type="PanelContainer" parent="Margin/VBox/Header"]
+size_flags_vertical = 4
+
+[node name="BadgeLabel" type="Label" parent="Margin/VBox/Header/StatusBadge"]
+theme_override_font_sizes/font_size = 12
+text = "ELEGIR"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PreviewFrame" type="PanelContainer" parent="Margin/VBox"]
+custom_minimum_size = Vector2(0, 214)
+mouse_filter = 2
+theme_override_styles/panel = SubResource("PreviewBg")
+
+[node name="ViewportContainer" type="SubViewportContainer" parent="Margin/VBox/PreviewFrame"]
+mouse_filter = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Margin/VBox/PreviewFrame/ViewportContainer"]
+own_world_3d = true
+transparent_bg = true
+handle_input_locally = false
+size = Vector2i(336, 206)
+render_target_update_mode = 4
+
+[node name="Stage" type="Node3D" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage"]
+environment = SubResource("PreviewEnv")
+
+[node name="Camera3D" type="Camera3D" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.12, 3.25)
+fov = 38.0
+
+[node name="KeyLight" type="DirectionalLight3D" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage"]
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 2.5, 4, 3.5)
+light_color = Color(1, 0.98, 0.94, 1)
+light_energy = 1.25
+
+[node name="RimLight" type="OmniLight3D" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.3, 1.7, -1.4)
+light_color = Color(0.24, 0.72, 1, 1)
+light_energy = 1.8
+omni_range = 6.0
+
+[node name="PedestalBase" type="MeshInstance3D" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+mesh = SubResource("PedestalBaseMesh")
+
+[node name="PedestalRing" type="MeshInstance3D" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0)
+mesh = SubResource("PedestalRingMesh")
+
+[node name="PreviewPlayer" parent="Margin/VBox/PreviewFrame/ViewportContainer/SubViewport/Stage" instance=ExtResource("2_player")]
+
+[node name="AttitudeLabel" type="Label" parent="Margin/VBox"]
+theme_override_colors/font_color = Color(0.85, 0.89, 0.95, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "Descripción de actitud del personaje."
+autowrap_mode = 3
+
+[node name="StatsBox" type="VBoxContainer" parent="Margin/VBox"]
+theme_override_constants/separation = 5
+
+[node name="SpeedRow" type="HBoxContainer" parent="Margin/VBox/StatsBox"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/VBox/StatsBox/SpeedRow"]
+custom_minimum_size = Vector2(76, 0)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Velocidad"
+
+[node name="Bar" type="ProgressBar" parent="Margin/VBox/StatsBox/SpeedRow"]
+custom_minimum_size = Vector2(0, 10)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("BarFillDefault")
+value = 88.0
+show_percentage = false
+
+[node name="Val" type="Label" parent="Margin/VBox/StatsBox/SpeedRow"]
+custom_minimum_size = Vector2(28, 0)
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "88"
+horizontal_alignment = 2
+
+[node name="AgilityRow" type="HBoxContainer" parent="Margin/VBox/StatsBox"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/VBox/StatsBox/AgilityRow"]
+custom_minimum_size = Vector2(76, 0)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Agilidad"
+
+[node name="Bar" type="ProgressBar" parent="Margin/VBox/StatsBox/AgilityRow"]
+custom_minimum_size = Vector2(0, 10)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("BarFillDefault")
+value = 95.0
+show_percentage = false
+
+[node name="Val" type="Label" parent="Margin/VBox/StatsBox/AgilityRow"]
+custom_minimum_size = Vector2(28, 0)
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "95"
+horizontal_alignment = 2
+
+[node name="StyleRow" type="HBoxContainer" parent="Margin/VBox/StatsBox"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Margin/VBox/StatsBox/StyleRow"]
+custom_minimum_size = Vector2(76, 0)
+theme_override_colors/font_color = Color(0.72, 0.78, 0.86, 1)
+theme_override_font_sizes/font_size = 13
+text = "Estilo"
+
+[node name="Bar" type="ProgressBar" parent="Margin/VBox/StatsBox/StyleRow"]
+custom_minimum_size = Vector2(0, 10)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/background = SubResource("BarBg")
+theme_override_styles/fill = SubResource("BarFillDefault")
+value = 92.0
+show_percentage = false
+
+[node name="Val" type="Label" parent="Margin/VBox/StatsBox/StyleRow"]
+custom_minimum_size = Vector2(28, 0)
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
+theme_override_font_sizes/font_size = 13
+text = "92"
+horizontal_alignment = 2
+
+[node name="SkillBox" type="PanelContainer" parent="Margin/VBox"]
+mouse_filter = 2
+theme_override_styles/panel = SubResource("SkillBoxStyle")
+
+[node name="SkillLabel" type="Label" parent="Margin/VBox/SkillBox"]
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 0.95)
+theme_override_font_sizes/font_size = 12
+text = "Habilidad: Corte Preciso"
+autowrap_mode = 3

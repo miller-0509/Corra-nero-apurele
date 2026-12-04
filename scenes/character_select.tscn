@@ -1,0 +1,145 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://scripts/character_select.gd" id="1_select"]
+[ext_resource type="Shader" path="res://shaders/backdrop_blur.gdshader" id="2_blur"]
+[ext_resource type="PackedScene" path="res://scenes/character_card.tscn" id="3_card"]
+
+[sub_resource type="ShaderMaterial" id="BackdropBlurMat"]
+shader = ExtResource("2_blur")
+shader_parameter/blur_radius = 6.0
+shader_parameter/tint_color = Color(0.05, 0.07, 0.12, 0.48)
+
+[sub_resource type="StyleBoxFlat" id="BtnConfirmNormal"]
+bg_color = Color(0.95, 0.76, 0.08, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_size = 12
+shadow_color = Color(0.95, 0.76, 0.08, 0.4)
+content_margin_left = 28.0
+content_margin_top = 13.0
+content_margin_right = 28.0
+content_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxFlat" id="BtnConfirmHover"]
+bg_color = Color(1, 0.85, 0.22, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_size = 16
+shadow_color = Color(1, 0.85, 0.22, 0.55)
+content_margin_left = 28.0
+content_margin_top = 13.0
+content_margin_right = 28.0
+content_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxFlat" id="BtnConfirmPressed"]
+bg_color = Color(0.82, 0.62, 0.04, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+shadow_size = 4
+shadow_color = Color(0, 0, 0, 0.35)
+content_margin_left = 28.0
+content_margin_top = 13.0
+content_margin_right = 28.0
+content_margin_bottom = 13.0
+
+[sub_resource type="StyleBoxFlat" id="BtnFocus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 0.8)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="CharacterSelect" type="Control"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_select")
+
+[node name="BlurBackdrop" type="ColorRect" parent="."]
+material = SubResource("BackdropBlurMat")
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Center" type="CenterContainer" parent="."]
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Layout" type="VBoxContainer" parent="Center"]
+theme_override_constants/separation = 14
+
+[node name="Header" type="VBoxContainer" parent="Center/Layout"]
+theme_override_constants/separation = 5
+
+[node name="TitleLabel" type="Label" parent="Center/Layout/Header"]
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "¡CORRE, PARCE!"
+horizontal_alignment = 1
+
+[node name="TricolorBar" type="HBoxContainer" parent="Center/Layout/Header"]
+custom_minimum_size = Vector2(300, 6)
+size_flags_horizontal = 4
+theme_override_constants/separation = 0
+
+[node name="Yellow" type="ColorRect" parent="Center/Layout/Header/TricolorBar"]
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+color = Color(0.99, 0.82, 0.09, 1)
+
+[node name="Blue" type="ColorRect" parent="Center/Layout/Header/TricolorBar"]
+size_flags_horizontal = 3
+color = Color(0.02, 0.25, 0.66, 1)
+
+[node name="Red" type="ColorRect" parent="Center/Layout/Header/TricolorBar"]
+size_flags_horizontal = 3
+color = Color(0.84, 0.1, 0.16, 1)
+
+[node name="SubtitleLabel" type="Label" parent="Center/Layout/Header"]
+theme_override_colors/font_color = Color(0.84, 0.9, 0.98, 0.92)
+theme_override_font_sizes/font_size = 15
+text = "Esquiva chivas, taxis, busetas, vecinos y salta huecos por el barrio"
+horizontal_alignment = 1
+
+[node name="CardsRow" type="HBoxContainer" parent="Center/Layout"]
+alignment = 1
+theme_override_constants/separation = 18
+
+[node name="CardElParce" parent="Center/Layout/CardsRow" instance=ExtResource("3_card")]
+
+[node name="CardElFrio" parent="Center/Layout/CardsRow" instance=ExtResource("3_card")]
+character_id = 1
+
+[node name="CardElChispas" parent="Center/Layout/CardsRow" instance=ExtResource("3_card")]
+character_id = 2
+
+[node name="Footer" type="VBoxContainer" parent="Center/Layout"]
+theme_override_constants/separation = 5
+
+[node name="ConfirmButton" type="Button" parent="Center/Layout/Footer"]
+custom_minimum_size = Vector2(360, 54)
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.06, 0.08, 0.12, 1)
+theme_override_colors/font_hover_color = Color(0.04, 0.06, 0.1, 1)
+theme_override_colors/font_pressed_color = Color(0.04, 0.06, 0.1, 1)
+theme_override_font_sizes/font_size = 21
+text = "¡A CORRER CON EL PARCE!"
+theme_override_styles/normal = SubResource("BtnConfirmNormal")
+theme_override_styles/hover = SubResource("BtnConfirmHover")
+theme_override_styles/pressed = SubResource("BtnConfirmPressed")
+theme_override_styles/focus = SubResource("BtnFocus")
+
+[node name="ControlsHint" type="Label" parent="Center/Layout/Footer"]
+theme_override_colors/font_color = Color(0.8, 0.86, 0.95, 0.84)
+theme_override_font_sizes/font_size = 13
+text = "A / D o ← / →: moverse   ·   Espacio / W / ↑: saltar   ·   ESC: pausar   ·   ENTER: jugar"
+horizontal_alignment = 1
